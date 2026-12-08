@@ -1,4 +1,4 @@
-"""Build the complete Windows portable ZIP from a clean checkout."""
+"""Build the Windows installer and portable ZIP from a clean checkout."""
 import base64
 import hashlib
 import json
@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[1]
 BUILD = REPO / 'build'
 APP = BUILD / 'TranscriptionStudio'
 DIST = REPO / 'dist'
-VERSION = '1.5.0'
+VERSION = '1.5.1'
 MODEL_REVISION = '180301a192bb45bc2b2ca122e0d4aab24ffe7a96'
 
 
@@ -154,6 +154,13 @@ def main():
         'Path(__import__("sys").argv[1]).write_text(json.dumps('
         '{d.metadata["Name"]:d.version for d in importlib.metadata.distributions()},indent=2))',
         APP / 'licenses/installed-packages.json')
+    runtime = APP / 'runtime'
+    numpy_tests = sorted((packages / 'numpy').rglob('tests'), reverse=True)
+    for folder in [runtime / 'include', runtime / 'Lib/idlelib',
+                   runtime / 'Lib/test', *numpy_tests]:
+        if folder.is_dir():
+            shutil.rmtree(folder)
+    run(python, '-s', '-c', 'import tkinter, numpy, torch, torchaudio; tkinter.Tcl()')
     compiler = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     run(compiler, '/nologo', '/target:winexe', '/platform:x64', '/codepage:65001',
         '/reference:System.Windows.Forms.dll', f'/win32icon:{APP / "studio.ico"}',
@@ -162,7 +169,14 @@ def main():
 
     DIST.mkdir(exist_ok=True)
     archive(APP, DIST / f'Transcriptor-Windows-x64-{VERSION}.zip', APP.name)
-    sums = [f'{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}' for file in sorted(DIST.glob('*.zip'))]
+    run(os.environ.get('ISCC_PATH', 'ISCC.exe'), f'/DReleaseVersion={VERSION}',
+        REPO / 'tools/installer.iss')
+    artifacts = [DIST / f'Transcriptor-Windows-x64-{VERSION}{suffix}'
+                 for suffix in ('.zip', '-Setup.exe')]
+    sums = []
+    for file in artifacts:
+        with file.open('rb') as stream:
+            sums.append(f'{hashlib.file_digest(stream, "sha256").hexdigest()}  {file.name}')
     (DIST / 'SHA256SUMS.txt').write_text('\n'.join(sums) + '\n')
     print('Release archives verified:', *[f.name for f in DIST.iterdir()], flush=True)
 

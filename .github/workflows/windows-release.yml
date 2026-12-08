@@ -39,19 +39,41 @@ jobs:
           msystem: MINGW64
           update: false
           install: mingw-w64-x86_64-gcc make diffutils
-      - name: Package complete Windows release
+      - name: Locate Inno Setup
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          if (-not (Test-Path -LiteralPath $compiler)) { throw 'Inno Setup compiler not found' }
+          "ISCC_PATH=$compiler" >> $env:GITHUB_ENV
+      - name: Build Windows installer and ZIP
         shell: pwsh
         env:
           MSYS2_LOCATION: ${{ steps.msys.outputs.msys2-location }}
         run: uv run --python 3.12 --no-project python tools/build_windows.py
+      - name: Verify the installed application files
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist/*-Setup.exe
+          $target = Join-Path $env:RUNNER_TEMP 'Transcriptor-Install-Test'
+          $install = Start-Process -FilePath $setup.FullName -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=`"$target`"") -WindowStyle Hidden -Wait -PassThru
+          if ($install.ExitCode) { exit $install.ExitCode }
+          foreach ($file in @('TranscriptionStudio.exe', 'Studio.pyw', 'GigaAM/model.safetensors', 'NvidiaNemotron/Nemotron-3-Diarization.q8_0.gguf')) {
+            if (-not (Test-Path -LiteralPath (Join-Path $target $file))) { throw "Missing installed file $file" }
+          }
+          & (Join-Path $target 'runtime/python.exe') -s -c 'import tkinter, numpy, torch, torchaudio; tkinter.Tcl()'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
           name: Transcriptor-Windows
           path: dist/*
-      - name: Publish downloadable ZIP files
+      - name: Publish Windows release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v1.5.0 dist/*.zip dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title 'Transcriptor 1.5.0 для Windows' --notes-file docs/release-notes.md
+          gh release create v1.5.1 dist/Transcriptor-Windows-x64-1.5.1-Setup.exe dist/Transcriptor-Windows-x64-1.5.1.zip dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title 'Transcriptor 1.5.1 для Windows' --notes-file docs/release-notes.md
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
