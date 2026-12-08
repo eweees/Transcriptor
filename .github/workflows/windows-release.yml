@@ -1,0 +1,57 @@
+name: Windows release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tools/**'
+      - 'assets/**'
+      - 'requirements/**'
+      - '.github/workflows/windows-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: windows-release
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stop deferred macOS runs
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($status in @('queued', 'in_progress')) {
+            $runs = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs?status=$status" | ConvertFrom-Json
+            foreach ($run in $runs.workflow_runs) {
+              if ($run.name -eq 'macOS Apple Silicon') { gh run cancel $run.id }
+            }
+          }
+      - uses: astral-sh/setup-uv@v6
+      - uses: msys2/setup-msys2@v2
+        id: msys
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-gcc make diffutils
+      - name: Build and verify Windows ZIP archives
+        shell: pwsh
+        env:
+          MSYS2_LOCATION: ${{ steps.msys.outputs.msys2-location }}
+        run: uv run --python 3.12 --no-project python tools/build_windows.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Transcriptor-Windows
+          path: dist/*
+      - name: Publish downloadable ZIP files
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.5.0 dist/*.zip dist/SHA256SUMS.txt --target $env:GITHUB_SHA --title 'Transcriptor 1.5.0 для Windows' --notes-file docs/release-notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

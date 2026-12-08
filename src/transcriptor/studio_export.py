@@ -170,9 +170,8 @@ def write_pdf(path, title, edition, blocks, timestamps=True):
 def write_html(path, title, edition, rows, media, ffmpeg):
     escaped = html.escape(title)
     with tempfile.TemporaryDirectory(dir=path.parent, prefix=".stt-audio-") as directory:
-        mac = sys.platform == 'darwin'
-        audio = Path(directory) / ("recording.m4a" if mac else "recording.mp3")
-        codec = ['-c:a', 'aac'] if mac else ['-c:a', 'libmp3lame']
+        audio = Path(directory) / "recording.m4a"
+        codec = ['-c:a', 'aac']
         subprocess.run([str(ffmpeg), "-nostdin", "-v", "error", "-i", str(media), "-map", "0:a:0",
                         "-vn", "-ac", "1", *codec, "-b:a", "48k", str(audio)],
                        check=True, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
@@ -188,7 +187,7 @@ button{{font:inherit;color:#345a42;background:#dce9dc;border:0;border-radius:6px
 .meta{{color:#58665d}} p{{margin:.3rem 0;white-space:pre-wrap}}
 @media print{{header{{position:static}}audio{{display:none}}article{{break-inside:avoid}}}}
 </style><main><h1>{escaped}</h1><p class="meta">{edition}</p>
-<header><audio id="audio" controls preload="metadata" src="data:audio/{'mp4' if mac else 'mpeg'};base64,''')
+<header><audio id="audio" controls preload="metadata" src="data:audio/mp4;base64,''')
             while chunk := sound.read(3 * 65536):
                 file.write(base64.b64encode(chunk).decode("ascii"))
             file.write('"></audio></header><section>')

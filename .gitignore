@@ -1,14 +1,10 @@
 __pycache__/
 *.pyc
-runtime/
-GigaAM/
-NvidiaNemotron/
-speaker-model/
-ffmpeg/
-NeMoSpeechCPU/
-output/
+/build/
+/dist/
 *.wav
 *.webm
 *.mp4
 *.sttproj
 *.zip
+.venv/

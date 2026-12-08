@@ -113,14 +113,14 @@ class Recorder:
             self.events.put(("record_done", (self.path, frames / rate, overflow_count)))
         except Exception as exc:
             self.path.unlink(missing_ok=True)
-            self.events.put(("record_error", f"Не удалось записать звук. Проверьте выбранный микрофон и доступ к нему в Windows.\n\n{exc}"))
+            self.events.put(("record_error", f"Не удалось записать звук. Проверьте микрофон и разрешение доступа в системных настройках.\n\n{exc}"))
 
 
 def play_wave(path, stop):
     import numpy as np
     selected = default_audio_device("output")
     if not selected:
-        raise RuntimeError("В Windows не выбрано устройство воспроизведения.")
+        raise RuntimeError("В системе не выбрано устройство воспроизведения.")
     device, info = selected
     with wave.open(str(path), "rb") as wav:
         rate, source = wav.getframerate(), wav.getnchannels()
@@ -155,7 +155,7 @@ def play_media(ffmpeg, media, offset, duration, stop, position):
     import numpy as np
     selected = default_audio_device("output")
     if not selected:
-        raise RuntimeError("В Windows не выбрано устройство воспроизведения.")
+        raise RuntimeError("В системе не выбрано устройство воспроизведения.")
     device, info = selected
     rate = 16000
     choices = (1, 2) if info["max_output_channels"] >= 2 else (1,)

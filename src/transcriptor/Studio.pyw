@@ -1,4 +1,4 @@
-"""Offline Windows transcription studio."""
+"""Offline desktop transcription studio."""
 import copy
 import json
 import os
@@ -310,9 +310,9 @@ class Studio(QueueActions, EditorActions):
         ttk.Label(self.recorder_tab, text="Начните запись. После остановки её можно прослушать или передать в расшифровку.",
                   style="Muted.TLabel").pack(anchor="w", pady=(4, 17))
         row = self.row(self.recorder_tab, (0, 12))
-        self.mic_name = tk.StringVar(value="Микрофон Windows по умолчанию")
+        self.mic_name = tk.StringVar(value="Системный микрофон по умолчанию")
         ttk.Label(row, textvariable=self.mic_name, wraplength=670).pack(side="left", padx=(0, 8))
-        self.mic_refresh = self.button(row, "Настройки Windows", self.open_sound_settings, side="right")
+        self.mic_refresh = self.button(row, "Настройки звука", self.open_sound_settings, side="right")
         self.record_clock = tk.StringVar(value="00:00")
         ttk.Label(self.recorder_tab, textvariable=self.record_clock, font=("Segoe UI", 34)).pack(anchor="w")
         self.level = ttk.Progressbar(self.recorder_tab)
@@ -351,8 +351,8 @@ class Studio(QueueActions, EditorActions):
                 self.mic_name.set("Микрофон · " + self.devices[0][1])
                 self.status.set("Готов к записи")
             else:
-                self.mic_name.set("Windows не выбрала микрофон")
-                self.status.set("Выберите устройство ввода в настройках звука Windows")
+                self.mic_name.set("Микрофон не выбран")
+                self.status.set("Выберите устройство ввода в системных настройках звука")
         except Exception as exc:
             self.error(exc)
         self.refresh_controls()
@@ -458,7 +458,7 @@ class Studio(QueueActions, EditorActions):
                 self.finish_queued_job(*value)
             elif kind == "recording":
                 mic_name, raw_requested = value
-                self.status.set(f"Идёт запись · {mic_name}" + ("" if raw_requested else " · стандартный режим Windows"))
+                self.status.set(f"Идёт запись · {mic_name}" + ("" if raw_requested else " · системный режим"))
             elif kind == "record_level":
                 seconds, peak = value
                 self.record_clock.set(timecode(seconds))
