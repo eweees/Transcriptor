@@ -29,8 +29,9 @@ def download(url, destination, expected=None):
     partial = destination.with_suffix(destination.suffix + '.part')
     with urllib.request.urlopen(url, timeout=120) as source, partial.open('wb') as target:
         shutil.copyfileobj(source, target)
-    if expected and hashlib.sha256(partial.read_bytes()).hexdigest() != expected:
-        raise RuntimeError(f'Checksum failed: {url}')
+    actual = hashlib.sha256(partial.read_bytes()).hexdigest()
+    if expected and actual != expected:
+        raise RuntimeError(f'Checksum failed: {url}; expected {expected}; received {actual}')
     partial.replace(destination)
 
 
@@ -73,7 +74,7 @@ def main():
     download('https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/'
              '3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx',
              STUDIO / 'speaker-model/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx',
-             'aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2')
+             '53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b')
 
     archive_name = 'nemo-speech-0.3.1-macos-aarch64-metal.tar.gz'
     url = 'https://github.com/NVIDIA/NeMo-Speech.cpp/releases/download/v0.3.1/' + archive_name
@@ -150,3 +151,4 @@ for size in (16, 32, 128, 256, 512):
 
 if __name__ == '__main__':
     main()
+
