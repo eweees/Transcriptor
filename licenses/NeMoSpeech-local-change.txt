@@ -1,0 +1,7 @@
+NeMo-Speech.cpp v0.3.1 Windows x86_64 CPU release from NVIDIA
+https://github.com/NVIDIA/NeMo-Speech.cpp/releases/tag/v0.3.1
+
+This bundle adds a Win32 manifest setting the process code page to UTF-8
+in nemo-speech.exe so its local file arguments can include Cyrillic.
+The application code and the packaged GGUF model were not changed.
+The manifest tool is included as scripts/utf8_manifest.py.
