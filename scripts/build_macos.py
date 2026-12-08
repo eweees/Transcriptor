@@ -58,7 +58,7 @@ def main():
     prefix = Path(subprocess.check_output([location, '-c', 'import sys; print(sys.base_prefix)'], text=True).strip())
     shutil.copytree(prefix, STUDIO / 'runtime', symlinks=True)
     python = STUDIO / 'runtime/bin/python3'
-    run('uv', 'pip', 'install', '--python', python, '-r', REPO / 'requirements-macos.txt')
+    run('uv', 'pip', 'install', '--python', python, '--break-system-packages', '-r', REPO / 'requirements-macos.txt')
     run(python, '-c', 'import tkinter,torch,torchaudio,sherpa_onnx,sounddevice,docx,reportlab; print(torch.__version__)')
 
     model_base = f'https://huggingface.co/ai-sage/GigaAM-v3/resolve/{REVISION}/'
@@ -148,3 +148,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
