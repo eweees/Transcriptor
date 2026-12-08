@@ -118,6 +118,9 @@ class Studio(QueueActions, EditorActions):
         self.build_recorder()
         window.bind("<Control-f>", lambda _: self.find_entry.focus_set())
         window.bind("<Control-z>", self.undo_edit)
+        if MAC:
+            window.bind("<Command-f>", lambda _: self.find_entry.focus_set())
+            window.bind("<Command-z>", self.undo_edit)
         self.refresh_controls()
         window.after(50, self.poll)
         window.after(1000, self.queue_tick)

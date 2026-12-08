@@ -42,4 +42,4 @@ with tempfile.TemporaryDirectory() as temporary:
     window.update()
     assert app.table.get_children() and app.export_btn.winfo_ismapped()
     app.destroy()
-print('PASS arm64 relocated runtime, CPU, Metal diarization, six exports and GUI', flush=True)
+print('PASS arm64 relocated runtime, CPU and automatic diarization, six exports and GUI', flush=True)

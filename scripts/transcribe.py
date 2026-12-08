@@ -233,7 +233,7 @@ def transcribe(args, parser, job, models):
                 partial.unlink(missing_ok=True)
                 job.run([str(nemo), 'diarize', str(wav), '--model', str(model_path),
                          '--device', ('cuda:0' if device == 'cuda' else
-                                      'metal' if sys.platform == 'darwin' and args.device == 'auto' else 'cpu'),
+                                      'auto' if sys.platform == 'darwin' and args.device == 'auto' else 'cpu'),
                          '--preset', 'v3-offline',
                          '--format', 'json', '--output', str(partial)], env=env)
             finally:

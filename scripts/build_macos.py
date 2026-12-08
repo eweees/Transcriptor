@@ -61,7 +61,7 @@ def main():
     run('uv', 'pip', 'install', '--python', python, '--break-system-packages', '-r', REPO / 'requirements-macos.txt')
     run(python, '-c', 'import tkinter,torch,torchaudio,sherpa_onnx,sounddevice,docx,reportlab; print(torch.__version__)')
 
-    model_base = f'https://huggingface.co/ai-sage/GigaAM-v3/resolve/{REVISION}/'
+    model_base = f'https://huggingface.co/ai-sage/GigaAM-v4/resolve/{REVISION}/'
     download(model_base + 'model.safetensors', STUDIO / 'GigaAM/model.safetensors',
              '2c38690c38edbd9dfc2190f1a2dacdcfbea2a692078457fc145a6034c031840a')
     download(model_base + 'vad.safetensors', STUDIO / 'GigaAM/vad.safetensors',
@@ -148,4 +148,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

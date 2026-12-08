@@ -1,6 +1,6 @@
 # Сторонние компоненты
 
-- GigaAM — MIT. Оригинальный текст в licenses/GigaAM-MIT.txt. https://huggingface.co/ai-sage/GigaAM-v3
+- GigaAM-v4 — MIT. Оригинальный текст в licenses/GigaAM-MIT.txt. https://huggingface.co/ai-sage/GigaAM-v4
 - Nemotron-3-Diarization — OpenMDW 1.1. licenses/Nemotron-OpenMDW-1.1.txt. https://huggingface.co/nvidia/Nemotron-3-Diarization
 - NeMo-Speech.cpp и встроенные компоненты — тексты лицензий в licenses/NeMoSpeech. https://github.com/NVIDIA/NeMo-Speech.cpp
 - 3D-Speaker — Apache 2.0. licenses/3D-Speaker.txt.
