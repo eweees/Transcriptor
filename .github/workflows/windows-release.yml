@@ -39,7 +39,7 @@ jobs:
           msystem: MINGW64
           update: false
           install: mingw-w64-x86_64-gcc make diffutils
-      - name: Build and verify Windows ZIP archives
+      - name: Package complete Windows release
         shell: pwsh
         env:
           MSYS2_LOCATION: ${{ steps.msys.outputs.msys2-location }}

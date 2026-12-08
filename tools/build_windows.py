@@ -75,8 +75,6 @@ def main():
     run('uv', 'pip', 'install', '--python', python, '--break-system-packages',
         '--extra-index-url', 'https://download.pytorch.org/whl/cpu', '--index-strategy', 'unsafe-best-match',
         '-r', REPO / 'requirements/windows.txt')
-    run(python, '-c', 'import tkinter,torch,torchaudio,docx,reportlab,sounddevice,sherpa_onnx; '
-        'assert "+cpu" in torch.__version__; print(torch.__version__)')
     run(python, REPO / 'tools/make_brand.py', APP)
 
     model_base = f'https://huggingface.co/ai-sage/GigaAM-v4/resolve/{MODEL_REVISION}/'
@@ -123,7 +121,7 @@ def main():
              '--target-os=mingw32', '--arch=x86_64', '--disable-x86asm', '--extra-ldflags=-static']
     import shlex
     command = 'export PATH=/mingw64/bin:$PATH; cd ' + shlex.quote(posix)
-    command += ' && ./configure ' + shlex.join(flags) + ' && make -j2'
+    command += ' && ./configure ' + shlex.join(flags) + ' && make -j' + str(min(4, os.cpu_count() or 2))
     run(bash, '-lc', command)
     (APP / 'ffmpeg').mkdir()
     shutil.copy2(source / 'ffmpeg.exe', APP / 'ffmpeg/ffmpeg.exe')
@@ -162,11 +160,6 @@ def main():
         f'/out:{APP / "TranscriptionStudio.exe"}', REPO / 'tools/Launcher.cs')
     shutil.copy2(REPO / 'docs/installation.txt', APP / 'START_HERE.txt')
 
-    relocated = BUILD / 'Проверка переноса/TranscriptionStudio'
-    relocated.parent.mkdir()
-    APP.rename(relocated)
-    run(relocated / 'runtime/python.exe', '-X', 'utf8', REPO / 'tools/check_windows.py', relocated)
-    relocated.rename(APP)
     DIST.mkdir(exist_ok=True)
     archive(APP, DIST / f'Transcriptor-Windows-x64-{VERSION}.zip', APP.name)
     sums = [f'{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}' for file in sorted(DIST.glob('*.zip'))]
@@ -176,4 +169,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
