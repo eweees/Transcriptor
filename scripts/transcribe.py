@@ -63,7 +63,10 @@ class Checkpoint:
         if not self.directory:
             yield
             return
-        import msvcrt
+        if os.name == 'nt':
+            import msvcrt
+        else:
+            import fcntl
         self.directory.mkdir(parents=True, exist_ok=True)
         with (self.directory / 'run.lock').open('a+b') as handle:
             if not handle.tell():
@@ -71,14 +74,20 @@ class Checkpoint:
                 handle.flush()
             handle.seek(0)
             try:
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                if os.name == 'nt':
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError as exc:
                 raise RuntimeError('Эта запись уже обрабатывается другим экземпляром.') from exc
             try:
                 yield
             finally:
                 handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                if os.name == 'nt':
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(handle, fcntl.LOCK_UN)
 
 def stamp(seconds, srt=False):
     ms = max(0, round(seconds * 1000))
@@ -153,7 +162,7 @@ def transcribe(args, parser, job, models):
     source = args.audio.resolve(strict=True)
     if args.limit is not None and args.limit <= 0:
         parser.error('--limit must be positive')
-    ffmpeg = next((ROOT / 'ffmpeg').rglob('ffmpeg.exe'))
+    ffmpeg = next((ROOT / 'ffmpeg').rglob('ffmpeg.exe' if os.name == 'nt' else 'ffmpeg'))
     os.environ.setdefault('HF_HOME', str(ROOT / 'cache/huggingface'))
     os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', HF_HUB_DISABLE_TELEMETRY='1')
     if os.environ['PATH'].partition(os.pathsep)[0] != str(ffmpeg.parent):
@@ -202,14 +211,18 @@ def transcribe(args, parser, job, models):
             diar = json.loads(args.diarization.read_text(encoding='utf-8-sig', errors='replace'))
         else:
             model_path = next((ROOT / 'NvidiaNemotron').rglob('Nemotron-3-Diarization.q8_0.gguf'))
-            cpu_nemo = APP_ROOT / 'NeMoSpeechCPU/bin/nemo-speech.exe'
-            nemo = cpu_nemo if device == 'cpu' and cpu_nemo.is_file() else ROOT / 'NeMoSpeech/bin/nemo-speech.exe'
+            if sys.platform == 'darwin':
+                nemo = APP_ROOT / 'NeMoSpeech/bin/nemo-speech'
+                cpu_nemo = nemo
+            else:
+                cpu_nemo = APP_ROOT / 'NeMoSpeechCPU/bin/nemo-speech.exe'
+                nemo = cpu_nemo if device == 'cpu' and cpu_nemo.is_file() else ROOT / 'NeMoSpeech/bin/nemo-speech.exe'
             # The portable executable has a UTF-8 manifest. Patch a private copy
             # of the pre-existing CUDA executable when a native path is Unicode.
             env = os.environ.copy()
             local_launcher = None
             try:
-                if nemo != cpu_nemo and not all(str(path).isascii() for path in (wav, model_path, nemo, diar_path)):
+                if os.name == 'nt' and nemo != cpu_nemo and not all(str(path).isascii() for path in (wav, model_path, nemo, diar_path)):
                     local_launcher = out / 'nemo-speech-utf8.exe'
                     shutil.copyfile(nemo, local_launcher)
                     job.run([sys.executable, '-I', '-X', 'utf8',
@@ -219,7 +232,9 @@ def transcribe(args, parser, job, models):
                 partial = out / 'diarization.part.json'
                 partial.unlink(missing_ok=True)
                 job.run([str(nemo), 'diarize', str(wav), '--model', str(model_path),
-                         '--device', 'cuda:0' if device == 'cuda' else 'cpu', '--preset', 'v3-offline',
+                         '--device', ('cuda:0' if device == 'cuda' else
+                                      'metal' if sys.platform == 'darwin' and args.device == 'auto' else 'cpu'),
+                         '--preset', 'v3-offline',
                          '--format', 'json', '--output', str(partial)], env=env)
             finally:
                 if local_launcher:

@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 import tempfile
+import sys
 from pathlib import Path
 
 from studio_project import atomic_write, json_bytes, reading_text, speaker_name, timecode
@@ -142,9 +143,11 @@ def write_pdf(path, title, edition, blocks, timestamps=True):
     from reportlab.pdfbase.ttfonts import TTFont
     from reportlab.platypus import Paragraph, SimpleDocTemplate
 
-    fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
-    pdfmetrics.registerFont(TTFont("StudioArial", str(fonts / "arial.ttf")))
-    pdfmetrics.registerFont(TTFont("StudioArialBold", str(fonts / "arialbd.ttf")))
+    fonts = (Path('/System/Library/Fonts/Supplemental') if sys.platform == 'darwin'
+             else Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts")
+    regular, bold = ('Arial.ttf', 'Arial Bold.ttf') if sys.platform == 'darwin' else ('arial.ttf', 'arialbd.ttf')
+    pdfmetrics.registerFont(TTFont("StudioArial", str(fonts / regular)))
+    pdfmetrics.registerFont(TTFont("StudioArialBold", str(fonts / bold)))
     pdfmetrics.registerFontFamily("StudioArial", normal="StudioArial", bold="StudioArialBold",
                                   italic="StudioArial", boldItalic="StudioArialBold")
     body = ParagraphStyle("Body", fontName="StudioArial", fontSize=11, leading=15,
@@ -167,9 +170,11 @@ def write_pdf(path, title, edition, blocks, timestamps=True):
 def write_html(path, title, edition, rows, media, ffmpeg):
     escaped = html.escape(title)
     with tempfile.TemporaryDirectory(dir=path.parent, prefix=".stt-audio-") as directory:
-        audio = Path(directory) / "recording.mp3"
+        mac = sys.platform == 'darwin'
+        audio = Path(directory) / ("recording.m4a" if mac else "recording.mp3")
+        codec = ['-c:a', 'aac'] if mac else ['-c:a', 'libmp3lame']
         subprocess.run([str(ffmpeg), "-nostdin", "-v", "error", "-i", str(media), "-map", "0:a:0",
-                        "-vn", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "48k", str(audio)],
+                        "-vn", "-ac", "1", *codec, "-b:a", "48k", str(audio)],
                        check=True, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         with path.open("w", encoding="utf-8") as file, audio.open("rb") as sound:
             file.write(f'''<!doctype html><html lang="ru"><meta charset="utf-8">
@@ -183,7 +188,7 @@ button{{font:inherit;color:#345a42;background:#dce9dc;border:0;border-radius:6px
 .meta{{color:#58665d}} p{{margin:.3rem 0;white-space:pre-wrap}}
 @media print{{header{{position:static}}audio{{display:none}}article{{break-inside:avoid}}}}
 </style><main><h1>{escaped}</h1><p class="meta">{edition}</p>
-<header><audio id="audio" controls preload="metadata" src="data:audio/mpeg;base64,''')
+<header><audio id="audio" controls preload="metadata" src="data:audio/{'mp4' if mac else 'mpeg'};base64,''')
             while chunk := sound.read(3 * 65536):
                 file.write(base64.b64encode(chunk).decode("ascii"))
             file.write('"></audio></header><section>')

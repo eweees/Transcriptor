@@ -20,12 +20,13 @@ from studio_export import FORMATS, export_file
 from studio_editor_ui import EditorActions, overlaps
 from studio_jobs import JobQueue, source_stamp
 from studio_queue_ui import QueueActions
+from studio_platform import MAC, data_directory, executable, python_executable, sound_settings
 from studio_project import (PROJECT_EXT, apply_suggestion, atomic_write, from_transcript, open_project,
                             prepare_reading, reading_text, save_project, speaker_name, suggestions, timecode)
 
 ROOT = Path(__file__).resolve().parent
 RUNTIME = ROOT / "runtime"
-DATA = Path(os.environ.get("LOCALAPPDATA", str(ROOT))) / "TranscriptionStudio"
+DATA = data_directory(ROOT)
 MEDIA = [("Аудио и видео", "*.wav *.mp3 *.m4a *.mp4 *.mkv *.webm *.flac *.ogg *.aac *.mov *.wma"),
          ("Все файлы", "*.*")]
 CREAM, PAPER, INK, SOFT, GREEN, SAGE, LILAC = (
@@ -41,7 +42,7 @@ class Studio(QueueActions, EditorActions):
         self.workspace = tempfile.TemporaryDirectory(prefix="session-", dir=self.data)
         self.work = Path(self.workspace.name)
         self.assets = Path(assets or os.environ.get("STUDIO_CUDA_ASSETS", ROOT))
-        self.ffmpeg = next((ROOT / "ffmpeg").rglob("ffmpeg.exe"))
+        self.ffmpeg = executable(ROOT, "ffmpeg", "ffmpeg")
         self.voices = Voices(RUNTIME, self.data / "voices.json")
         self.events = queue.Queue()
         self.jobs = JobQueue(self.data)
@@ -68,7 +69,7 @@ class Studio(QueueActions, EditorActions):
 
         window.title("Расшифровка записей")
         icon = ROOT / "studio.ico"
-        if icon.is_file():
+        if icon.is_file() and not MAC:
             window.iconbitmap(default=str(icon))
         window.geometry(f"{min(1060, window.winfo_screenwidth() - 50)}x"
                         f"{max(675, min(770, window.winfo_screenheight() - 85))}")
@@ -336,7 +337,7 @@ class Studio(QueueActions, EditorActions):
 
     def open_sound_settings(self):
         try:
-            os.startfile("ms-settings:sound")
+            sound_settings()
         except OSError as exc:
             self.error(exc)
 
@@ -344,7 +345,7 @@ class Studio(QueueActions, EditorActions):
         try:
             self.devices = microphone_options()
             if self.devices:
-                self.mic_name.set("Микрофон Windows · " + self.devices[0][1])
+                self.mic_name.set("Микрофон · " + self.devices[0][1])
                 self.status.set("Готов к записи")
             else:
                 self.mic_name.set("Windows не выбрала микрофон")
@@ -642,7 +643,7 @@ class Studio(QueueActions, EditorActions):
         started = time.perf_counter()
         selected_assets = self.assets if device != "cpu" else ROOT
         external = selected_assets != ROOT
-        python = selected_assets / "venv/Scripts/python.exe" if external else RUNTIME / "python.exe"
+        python = selected_assets / "venv/Scripts/python.exe" if external else python_executable(RUNTIME)
         args = [str(media),
                 "--device", device, "--project-only", "--checkpoint", str(checkpoint), "--cancel-file", str(stop)]
         if limit:
