@@ -165,7 +165,7 @@ def main():
     relocated = BUILD / 'Проверка переноса/TranscriptionStudio'
     relocated.parent.mkdir()
     APP.rename(relocated)
-    run(relocated / 'runtime/python.exe', REPO / 'tools/check_windows.py', relocated)
+    run(relocated / 'runtime/python.exe', '-X', 'utf8', REPO / 'tools/check_windows.py', relocated)
     relocated.rename(APP)
     DIST.mkdir(exist_ok=True)
     archive(APP, DIST / f'Transcriptor-Windows-x64-{VERSION}.zip', APP.name)
@@ -176,3 +176,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
