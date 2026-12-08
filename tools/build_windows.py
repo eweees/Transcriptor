@@ -1,4 +1,4 @@
-"""Build the Windows portable ZIP and updater from a clean checkout."""
+"""Build the complete Windows portable ZIP from a clean checkout."""
 import base64
 import hashlib
 import json
@@ -161,7 +161,6 @@ def main():
         '/reference:System.Windows.Forms.dll', f'/win32icon:{APP / "studio.ico"}',
         f'/out:{APP / "TranscriptionStudio.exe"}', REPO / 'tools/Launcher.cs')
     shutil.copy2(REPO / 'docs/installation.txt', APP / 'START_HERE.txt')
-    shutil.copy2(REPO / 'docs/update.txt', APP / 'README_UPDATE.txt')
 
     relocated = BUILD / 'Проверка переноса/TranscriptionStudio'
     relocated.parent.mkdir()
@@ -170,24 +169,6 @@ def main():
     relocated.rename(APP)
     DIST.mkdir(exist_ok=True)
     archive(APP, DIST / f'Transcriptor-Windows-x64-{VERSION}.zip', APP.name)
-    payload = BUILD / 'update-payload'
-    payload.mkdir()
-    for file in APP.glob('*'):
-        if file.is_file():
-            shutil.copy2(file, payload)
-    shutil.copytree(APP / 'scripts', payload / 'scripts')
-    payload_zip = BUILD / 'studio-update.zip'
-    # Updater permits the backend subpath and root assets only.
-    (payload / 'scripts/utf8_manifest.py').unlink()
-    archive(payload, payload_zip)
-    updater = BUILD / 'update'
-    updater.mkdir()
-    run(compiler, '/nologo', '/target:winexe', '/platform:x64', '/codepage:65001',
-        '/reference:System.Windows.Forms.dll', '/reference:System.IO.Compression.dll',
-        f'/win32icon:{APP / "studio.ico"}', f'/resource:{payload_zip},studio-update.zip',
-        f'/out:{updater / "Update.exe"}', REPO / 'tools/UpdateLauncher.cs')
-    shutil.copy2(REPO / 'docs/update.txt', updater / 'README.txt')
-    archive(updater, DIST / f'Transcriptor-Update-{VERSION}.zip')
     sums = [f'{hashlib.sha256(file.read_bytes()).hexdigest()}  {file.name}' for file in sorted(DIST.glob('*.zip'))]
     (DIST / 'SHA256SUMS.txt').write_text('\n'.join(sums) + '\n')
     print('Release archives verified:', *[f.name for f in DIST.iterdir()], flush=True)
