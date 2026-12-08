@@ -18,8 +18,14 @@ assert sys.platform == 'darwin' and platform.machine() == 'arm64'
 with tempfile.TemporaryDirectory() as temporary:
     scratch = Path(temporary)
     audio = scratch / 'sample.aiff'
-    subprocess.run(['say', '-o', str(audio), 'Hello. We are testing a local audio transcription application. '
-                    'Please save this conversation as a document. Thank you.'], check=True)
+    voices = subprocess.check_output(['say', '-v', '?'], text=True)
+    russian = next((line.split()[0] for line in voices.splitlines() if 'ru_RU' in line), None)
+    speech = ('Здравствуйте. Проверяем локальное распознавание русской речи. '
+              'Сегодня мы обсуждаем новый проект. Пожалуйста, сохраните эту встречу как документ. Спасибо.'
+              if russian else 'Hello. We are testing a local audio transcription application. '
+              'Please save this conversation as a document. Thank you.')
+    subprocess.run(['say', *(['-v', russian] if russian else []), '-o', str(audio), speech], check=True)
+    print('Speech test language:', 'Russian' if russian else 'English (Russian voice unavailable)', flush=True)
     for mode in ('cpu', 'auto'):
         checkpoint = scratch / mode
         env = dict(os.environ, HF_HOME=str(scratch / 'cache'))

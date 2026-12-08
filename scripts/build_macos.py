@@ -120,14 +120,16 @@ def main():
                 CFBundlePackageType='APPL', CFBundleShortVersionString='1.5.0', CFBundleVersion='150',
                 LSMinimumSystemVersion='14.0', NSHighResolutionCapable=True,
                 NSMicrophoneUsageDescription='Запись голоса для локальной расшифровки в диктофоне.')
-    from PIL import Image
     iconset = BUILD / 'Transcriptor.iconset'
     iconset.mkdir()
-    logo = Image.open(STUDIO / 'studio-mark.png').convert('RGBA')
-    for size in (16, 32, 128, 256, 512):
-        for scale in (1, 2):
-            name = f'icon_{size}x{size}' + ('@2x' if scale == 2 else '') + '.png'
-            logo.resize((size * scale, size * scale), Image.Resampling.LANCZOS).save(iconset / name)
+    run(python, '-c', '''from PIL import Image
+import pathlib, sys
+logo = Image.open(sys.argv[1]).convert('RGBA')
+for size in (16, 32, 128, 256, 512):
+    for scale in (1, 2):
+        name = f'icon_{size}x{size}' + ('@2x' if scale == 2 else '') + '.png'
+        logo.resize((size * scale, size * scale), Image.Resampling.LANCZOS).save(pathlib.Path(sys.argv[2]) / name)
+''', STUDIO / 'studio-mark.png', iconset)
     run('iconutil', '-c', 'icns', iconset, '-o', CONTENTS / 'Resources/Transcriptor.icns')
     info['CFBundleIconFile'] = 'Transcriptor.icns'
     (CONTENTS / 'Info.plist').write_bytes(plistlib.dumps(info))

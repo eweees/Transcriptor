@@ -12,6 +12,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: macos-apple-silicon
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-15
