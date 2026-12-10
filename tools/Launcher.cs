@@ -5,11 +5,9 @@ using System.Text;
 using System.Windows.Forms;
 using System.Reflection;
 
-[assembly: AssemblyTitle("Расшифровка записей")]
-[assembly: AssemblyDescription("Расшифровка записей")]
-[assembly: AssemblyProduct("Расшифровка записей")]
-[assembly: AssemblyFileVersion("1.5.1.0")]
-[assembly: AssemblyVersion("1.5.1.0")]
+[assembly: AssemblyTitle("Транскрибатор")]
+[assembly: AssemblyDescription("Транскрибатор")]
+[assembly: AssemblyProduct("Транскрибатор")]
 
 internal static class Launcher
 {
@@ -41,7 +39,7 @@ internal static class Launcher
         catch (Exception exception)
         {
             MessageBox.Show("Не удалось запустить приложение. Распакуйте весь архив перед запуском.\n\n"
-                + exception.Message, "Расшифровка записей", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                + exception.Message, "Транскрибатор", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

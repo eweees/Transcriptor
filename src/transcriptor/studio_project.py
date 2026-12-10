@@ -39,7 +39,7 @@ def timecode(seconds, precise=False):
 def speaker_name(project, speaker):
     if speaker is None:
         return "Не определён" if project["diarization_enabled"] else ""
-    return project["names"].get(str(speaker)) or f"Спикер {speaker}"
+    return project["names"].get(str(speaker)) or f"Говорящий {speaker}"
 
 
 def from_transcript(result, source):
@@ -63,15 +63,26 @@ def validate(data):
     for collection in ("turns", "original", "segments"):
         if not isinstance(data[collection], list):
             raise ValueError("Некорректный список реплик.")
+        previous_start = -1
         for item in data[collection]:
             if not (math.isfinite(item["start"]) and math.isfinite(item["end"])
                     and 0 <= item["start"] <= item["end"]):
                 raise ValueError("Некорректные временные метки.")
+            if item["start"] < previous_start or item["end"] > data["duration"] + 0.1:
+                raise ValueError("Временные метки нарушают порядок или выходят за пределы записи.")
+            previous_start = item["start"]
             if collection != "segments" and not isinstance(item["text"], str):
                 raise ValueError("Некорректный текст реплики.")
     for key in ("names", "reading"):
         if not isinstance(data[key], dict) or not all(isinstance(s, str) for s in data[key].values()):
             raise ValueError("Некорректные свойства проекта.")
+    for key in data["names"]:
+        if not isinstance(key, str) or not key.isascii() or not key.isdecimal() or len(key) > 18:
+            raise ValueError("Некорректный идентификатор говорящего.")
+    for item in data["turns"] + data["original"] + data["segments"]:
+        speaker = item.get("speaker")
+        if speaker is not None and type(speaker) is not int:
+            raise ValueError("Некорректный идентификатор говорящего.")
     if not isinstance(data["source"], str) or not isinstance(data["title"], str):
         raise ValueError("Некорректное имя записи.")
     if "reviewed_turns" in data and (not isinstance(data["reviewed_turns"], list) or not all(
@@ -114,6 +125,8 @@ def open_project(path, work):
         if len(embedded) > 1:
             raise ValueError("В проекте найдено несколько встроенных записей.")
         if embedded:
+            if embedded[0].file_size > shutil.disk_usage(work).free:
+                raise ValueError("Недостаточно места для извлечения записи из проекта.")
             media = Path(work) / Path(embedded[0].filename).name
             with archive.open(embedded[0]) as source, media.open("wb") as target:
                 shutil.copyfileobj(source, target, 1024 * 1024)

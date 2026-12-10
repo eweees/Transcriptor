@@ -36,7 +36,7 @@ class QueueActions:
     def select_jobs(self):
         from tkinter import filedialog
         from studio_jobs import MEDIA_EXTENSIONS
-        paths = filedialog.askopenfilenames(parent=self.queue_window,
+        paths = filedialog.askopenfilenames(parent=self.window,
                     filetypes=[("Аудио и видео", " ".join("*" + x for x in sorted(MEDIA_EXTENSIONS))),
                                ("Все файлы", "*.*")])
         if paths:
@@ -46,38 +46,52 @@ class QueueActions:
                 self.error(exc)
 
     def set_watch_folder(self):
-        folder = filedialog.askdirectory(parent=self.queue_window)
+        folder = filedialog.askdirectory(parent=self.window)
         if folder:
             self.jobs.set_watch(folder, self.job_options())
-            self.watch_text.set("Автопапка · " + self.jobs.watched)
+            if hasattr(self, "watch_text"):
+                self.watch_text.set("Автопапка · " + self.jobs.watched)
             self.refresh_queue()
 
     def stop_watch_folder(self):
         self.jobs.set_watch(None, {})
-        self.watch_text.set("Автопапка отключена")
+        if hasattr(self, "watch_text"):
+            self.watch_text.set("Автопапка отключена")
+
+    def toggle_queue(self):
+        if self.queue_visible.get():
+            self.show_queue()
+            self.queue_window.deiconify()
+            self.queue_window.lift()
+        elif self.queue_window:
+            self.queue_window.withdraw()
 
     def show_queue(self):
         if self.queue_window and self.queue_window.winfo_exists():
-            self.queue_window.lift()
             return
         popup = self.queue_window = tk.Toplevel(self.window)
-        popup.title("Очередь расшифровки")
-        popup.geometry("820x465")
-        popup.minsize(710, 380)
-        panel = ttk.Frame(popup, padding=16)
+        popup.title("Записи · очередь и готовые результаты")
+        popup.geometry("820x440")
+        popup.minsize(650,300)
+        popup.transient(self.window)
+        def hide():
+            self.queue_visible.set(False)
+            popup.withdraw()
+        popup.protocol("WM_DELETE_WINDOW", hide)
+        panel = ttk.Frame(popup, padding=6)
         panel.pack(fill="both", expand=True)
         row = self.row(panel, (0, 7))
-        self.button(row, "Добавить файлы…", self.select_jobs, action=True)
-        self.button(row, "Автопапка…", self.set_watch_folder)
-        self.button(row, "Отключить автопапку", self.stop_watch_folder)
-        self.button(row, "Замер CPU · до 1 мин", self.benchmark_cpu, side="right")
+        ttk.Label(row, text="Двойной щелчок по готовой записи открывает её расшифровку", style="Muted.TLabel").pack(side="left")
+
+
+
+
         self.watch_text = tk.StringVar(value="Автопапка · " + self.jobs.watched if self.jobs.watched else "Автопапка отключена")
-        ttk.Label(panel, textvariable=self.watch_text, style="Muted.TLabel", wraplength=760).pack(anchor="w", pady=(1, 8))
-        ttk.Label(panel, text="Задачи идут по одной. Автопапка берёт файлы, когда они перестают меняться.",
-                  style="Muted.TLabel").pack(anchor="w", pady=(0, 7))
+
+
         frame = ttk.Frame(panel)
         frame.pack(fill="both", expand=True)
-        self.queue_table = ttk.Treeview(frame, columns=("file", "state", "elapsed"), show="headings", selectmode="browse")
+        self.queue_table = ttk.Treeview(frame, columns=("file", "state", "elapsed"), show="headings", selectmode="browse", height=2)
         for key, title, size in (("file", "Запись", 430), ("state", "Статус", 145), ("elapsed", "Время", 115)):
             self.queue_table.heading(key, text=title, anchor="w")
             self.queue_table.column(key, width=size, stretch=key == "file")
@@ -88,12 +102,19 @@ class QueueActions:
         self.queue_table.bind("<<TreeviewSelect>>", lambda _: self.queue_selection())
         self.queue_table.bind("<Double-1>", lambda _: self.open_queue_result())
         self.queue_detail = tk.StringVar(value="")
-        ttk.Label(panel, textvariable=self.queue_detail, style="Muted.TLabel", wraplength=750).pack(anchor="w", pady=(7, 0))
+
         bottom = self.row(panel, (8, 0))
         self.queue_stop = self.button(bottom, "Приостановить", self.pause_selected)
         self.queue_resume = self.button(bottom, "Возобновить", self.resume_selected)
-        self.queue_open = self.button(bottom, "Открыть результат", self.open_queue_result, action=True)
+        self.queue_remove = self.button(bottom, "Убрать из списка", self.remove_selected)
+        self.queue_open = self.button(bottom, "Открыть результат", self.open_queue_result)
+        bottom.pack_forget()
+        bottom.pack(side="bottom", fill="x")
+        frame.pack_forget()
+        frame.pack(fill="both", expand=True)
         self.refresh_queue()
+        if not self.queue_visible.get():
+            popup.withdraw()
 
     def selected_job(self):
         if not self.queue_window or not self.queue_window.winfo_exists():
@@ -107,6 +128,7 @@ class QueueActions:
         self.queue_stop.configure(state="normal" if state in ("queued", "running") else "disabled")
         self.queue_resume.configure(state="normal" if state in ("failed", "paused") else "disabled")
         self.queue_open.configure(state="normal" if state == "ready" and not self.busy else "disabled")
+        self.queue_remove.configure(state="normal" if self.queue_table.selection() and state != "running" else "disabled")
         self.queue_detail.set(job["detail"] if job else "")
 
     def refresh_queue(self):
@@ -120,6 +142,32 @@ class QueueActions:
                 self.queue_table.item(job["id"], values=values)
             else:
                 self.queue_table.insert("", "end", iid=job["id"], values=values)
+        self.queue_selection()
+
+    def remove_selected(self):
+        selection = self.queue_table.selection()
+        if not selection:
+            return
+        identity = selection[0]
+        job = self.jobs.get(identity)
+        if job and job["state"] == "running":
+            return
+        if identity.startswith("pending-"):
+            index = int(identity.split("-")[1])
+            paths = getattr(self, "pending_files", None) or []
+            if index < len(paths):
+                paths.pop(index)
+            self.queue_table.delete(*[item for item in self.queue_table.get_children() if item.startswith("pending-")])
+            for i, path in enumerate(paths):
+                self.queue_table.insert("", "end", iid=f"pending-{i}", values=(Path(path).name, "Выбран", "—"))
+            self.input = Path(paths[0]) if paths else None
+            self.run_btn.configure(text=f"Расшифровать все ({len(paths)})" if len(paths) > 1 else "Расшифровать")
+            self.filename.set(Path(paths[0]).name if len(paths) == 1 else f"Выбрано записей · {len(paths)}" if paths else "Выберите записи")
+            self.refresh_controls()
+        elif job:
+            self.jobs.jobs.remove(job)
+            self.jobs.save()
+            self.queue_table.delete(identity)
         self.queue_selection()
 
     def pause_selected(self):
@@ -146,7 +194,7 @@ class QueueActions:
             self.continue_with(lambda: self.open_path(self.jobs.result(job)))
 
     def benchmark_cpu(self):
-        path = filedialog.askopenfilename(parent=self.queue_window,
+        path = filedialog.askopenfilename(parent=self.window,
                     title="Выберите запись для замера CPU (будет обработана первая минута)")
         if path:
             try:

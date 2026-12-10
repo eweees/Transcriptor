@@ -15,10 +15,15 @@ from studio_project import from_transcript
 
 output.mkdir(parents=True, exist_ok=True)
 app_type = runpy.run_path(str(root / 'Studio.pyw'))['Studio']
-with tempfile.TemporaryDirectory() as temporary:
+with tempfile.TemporaryDirectory(dir=root.parent) as temporary:
     window = tk.Tk()
     app = app_type(window, data=Path(temporary))
     window.geometry('1060x800+50+50')
+    window.update()
+    from PIL import ImageGrab
+    user = ctypes.windll.user32
+    user.GetAncestor.restype = ctypes.c_void_p
+    ImageGrab.grab(window=user.GetAncestor(ctypes.c_void_p(window.winfo_id()), 2)).save(output / 'start.png')
     payload = dict(duration=1230, diarization_enabled=True, diarization=[], turns=[
         dict(start=8, end=17, speaker=1, text='Предлагаю начать с плана проекта. Какие задачи берём в работу на этой неделе?'),
         dict(start=18, end=29, speaker=2, text='Я подготовлю первый вариант. В четверг сможем обсудить результат и собрать обратную связь.'),
@@ -44,14 +49,17 @@ with tempfile.TemporaryDirectory() as temporary:
         handle = user32.GetAncestor(ctypes.c_void_p(target.winfo_id()), 2)
         ImageGrab.grab(window=handle).save(output / filename)
 
+    app.show_times.set(True)
+    app.refresh_controls()
     capture(window, 'editor.png')
-    app.show_queue()
+    app.queue_visible.set(True)
+    app.toggle_queue()
     app.jobs.jobs = [dict(id=str(n).zfill(32), file=f'Встреча {n}.wav', key=str(n), stamp=[0, 0],
                          options=dict(separate=True, familiar=False, device='cpu', limit=None),
                          state='ready' if n == 1 else 'paused', elapsed=48.6 if n == 1 else None,
                          detail='Демонстрационный пример') for n in (1, 2, 3)]
     app.refresh_queue()
-    app.queue_window.geometry('900x550+80+80')
+
     app.queue_table.selection_set(app.jobs.jobs[0]['id'])
     app.queue_selection()
     window.update()

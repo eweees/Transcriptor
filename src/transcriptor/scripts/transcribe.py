@@ -217,6 +217,8 @@ def transcribe(args, parser, job, models):
             else:
                 cpu_nemo = APP_ROOT / 'NeMoSpeechCPU/bin/nemo-speech.exe'
                 nemo = cpu_nemo if device == 'cpu' and cpu_nemo.is_file() else ROOT / 'NeMoSpeech/bin/nemo-speech.exe'
+            if device != "cpu" and os.environ.get("TRANSCRIPTION_NEMO_PATH"):
+                nemo = Path(os.environ["TRANSCRIPTION_NEMO_PATH"])
             # The portable executable has a UTF-8 manifest. Patch a private copy
             # of the pre-existing CUDA executable when a native path is Unicode.
             env = os.environ.copy()

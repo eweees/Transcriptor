@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(dir=root.parent) as temporary:
         urllib.request.urlretrieve('https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/samples/jfk.wav', speech)
     checkpoint = scratch / 'checkpoint'
     env = dict(os.environ, HF_HOME=str(scratch / 'cache'))
-    result = subprocess.run([sys.executable, '-I', '-u', str(root / 'scripts/transcribe.py'), str(speech),
+    result = subprocess.run([sys.executable, '-I', '-X', 'utf8', '-u', str(root / 'scripts/transcribe.py'), str(speech),
                              '--device', 'cpu', '--checkpoint', str(checkpoint), '--project-only'],
                             env=env, text=True, encoding='utf-8', errors='replace',
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)

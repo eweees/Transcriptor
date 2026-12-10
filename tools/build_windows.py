@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parents[1]
 BUILD = REPO / 'build'
 APP = BUILD / 'TranscriptionStudio'
 DIST = REPO / 'dist'
-VERSION = '1.5.1'
+VERSION = (REPO / 'VERSION').read_text(encoding='ascii').strip()
 MODEL_REVISION = '180301a192bb45bc2b2ca122e0d4aab24ffe7a96'
 
 
@@ -26,6 +26,15 @@ def run(*args, **kwargs):
 
 def download(url, destination, expected=None):
     destination.parent.mkdir(parents=True, exist_ok=True)
+    cache_root = os.environ.get('TRANSCRIPTOR_BUILD_CACHE')
+    cached = Path(cache_root) / expected if cache_root and expected else None
+    if cached and cached.is_file():
+        with cached.open('rb') as stream:
+            valid = hashlib.file_digest(stream, 'sha256').hexdigest() == expected
+        if valid:
+            shutil.copyfile(cached, destination)
+            print('Verified cache:', destination.name, flush=True)
+            return
     partial = destination.with_suffix(destination.suffix + '.part')
     for attempt in range(3):
         try:
@@ -60,6 +69,8 @@ def main():
         raise RuntimeError('Use a clean build directory.')
     shutil.copytree(REPO / 'src/transcriptor', APP, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copytree(REPO / 'licenses', APP / 'licenses')
+    for name in ('VERSION', 'LICENSE', 'THIRD_PARTY_NOTICES.md'):
+        shutil.copy2(REPO / name, APP / name)
     assets = json.loads((REPO / 'assets/runtime-assets.json').read_text(encoding='utf-8-sig'))
     for relative, encoded in assets.items():
         target = APP / relative
@@ -67,14 +78,16 @@ def main():
         target.write_bytes(base64.b64decode(encoded))
 
     env = dict(os.environ, UV_PYTHON_INSTALL_DIR=str(BUILD / 'python'))
-    run('uv', 'python', 'install', '3.12', env=env)
-    location = subprocess.check_output(['uv', 'python', 'find', '--managed-python', '3.12'], env=env, text=True).strip()
+    run('uv', 'python', 'install', '3.12.16', env=env)
+    location = subprocess.check_output(['uv', 'python', 'find', '--managed-python', '3.12.16'], env=env, text=True).strip()
     prefix = Path(subprocess.check_output([location, '-c', 'import sys; print(sys.base_prefix)'], text=True).strip())
     shutil.copytree(prefix, APP / 'runtime')
     python = APP / 'runtime/python.exe'
+    wheelhouse = os.environ.get('TRANSCRIPTOR_WHEELHOUSE')
+    wheel_options = ['--no-index', '--find-links', wheelhouse] if wheelhouse else []
     run('uv', 'pip', 'install', '--python', python, '--break-system-packages',
-        '--extra-index-url', 'https://download.pytorch.org/whl/cpu', '--index-strategy', 'unsafe-best-match',
-        '-r', REPO / 'requirements/windows.txt')
+        '--require-hashes', '--index-strategy', 'unsafe-best-match',
+        *wheel_options, '-r', REPO / 'requirements/windows.lock')
     run(python, REPO / 'tools/make_brand.py', APP)
 
     model_base = f'https://huggingface.co/ai-sage/GigaAM-v4/resolve/{MODEL_REVISION}/'
@@ -109,11 +122,12 @@ def main():
     run(python, APP / 'scripts/utf8_manifest.py', APP / 'NeMoSpeechCPU/bin/nemo-speech.exe')
 
     # Compile a self-contained LGPL FFmpeg and provide its matching source.
-    ffmpeg_tar = APP / 'licenses/ffmpeg-source/ffmpeg-7.1.1.tar.xz'
-    download('https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz', ffmpeg_tar)
+    ffmpeg_tar = APP / 'licenses/ffmpeg-source/ffmpeg-7.1.6.tar.xz'
+    download('https://ffmpeg.org/releases/ffmpeg-7.1.6.tar.xz', ffmpeg_tar,
+             'd1406dea139dba8b99409d78222272fe25fe30cc5dad7e11c70874f45e4ed17f')
     with tarfile.open(ffmpeg_tar) as source:
         source.extractall(BUILD / 'ffmpeg-source', filter='data')
-    source = BUILD / 'ffmpeg-source/ffmpeg-7.1.1'
+    source = BUILD / 'ffmpeg-source/ffmpeg-7.1.6'
     bash = Path(os.environ.get('MSYS2_LOCATION', 'C:/msys64')) / 'usr/bin/bash.exe'
     posix = subprocess.check_output([str(bash.parent / 'cygpath.exe'), '-u', str(source)], text=True).strip()
     flags = ['--disable-autodetect', '--disable-network', '--disable-debug', '--disable-doc',
@@ -143,6 +157,9 @@ def main():
                 target = APP / 'licenses/python-packages' / metadata.name / file.relative_to(metadata)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(file, target)
+    run(python, '-c', 'import importlib.metadata; from pathlib import Path; import sys; '
+        'root=Path(sys.argv[1]); missing=[d.metadata["Name"] for d in importlib.metadata.distributions() '
+        'if not (root/d._path.name).is_dir()]; assert not missing, missing', APP / 'licenses/python-packages')
     runtime_licenses = APP / 'licenses/python-runtime'
     runtime_licenses.mkdir()
     for file in (APP / 'runtime').rglob('LICENSE*'):
@@ -162,10 +179,22 @@ def main():
             shutil.rmtree(folder)
     run(python, '-s', '-c', 'import tkinter, numpy, torch, torchaudio; tkinter.Tcl()')
     compiler = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+    version_source = BUILD / 'VersionInfo.cs'
+    version_source.write_text('using System.Reflection;\n' +\
+        f'[assembly: AssemblyFileVersion("{VERSION}.0")]\n' +\
+        f'[assembly: AssemblyVersion("{VERSION}.0")]\n', encoding='utf-8')
     run(compiler, '/nologo', '/target:winexe', '/platform:x64', '/codepage:65001',
         '/reference:System.Windows.Forms.dll', f'/win32icon:{APP / "studio.ico"}',
-        f'/out:{APP / "TranscriptionStudio.exe"}', REPO / 'tools/Launcher.cs')
+        f'/out:{APP / "TranscriptionStudio.exe"}', REPO / 'tools/Launcher.cs', version_source)
     shutil.copy2(REPO / 'docs/installation.txt', APP / 'START_HERE.txt')
+
+    manifest = {'schema': 1, 'version': VERSION, 'files': {}}
+    for file in sorted(APP.rglob('*')):
+        if file.is_file() and '__pycache__' not in file.parts and file.suffix != '.pyc' and file.name != 'distribution-manifest.json':
+            with file.open('rb') as stream:
+                manifest['files'][file.relative_to(APP).as_posix()] = hashlib.file_digest(stream, 'sha256').hexdigest()
+    (APP / 'distribution-manifest.json').write_text(json.dumps(manifest, indent=2), encoding='utf-8')
+    run(python, '-I', APP / 'scripts/verify_distribution.py', APP)
 
     DIST.mkdir(exist_ok=True)
     archive(APP, DIST / f'Transcriptor-Windows-x64-{VERSION}.zip', APP.name)

@@ -1,0 +1,1589 @@
+{
+  "scope": "Windows 1.6.7 candidate after FFmpeg 7.1.6 update; relative paths, no private media",
+  "files": [
+    {
+      "scope": "CPU bundle",
+      "path": "TranscriptionStudio.exe",
+      "bytes": 22016,
+      "owner": "Application MIT"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "ffmpeg/ffmpeg.exe",
+      "bytes": 13926400,
+      "owner": "FFmpeg 7.1.6 self-built LGPL"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/concrt140.dll",
+      "bytes": 324208,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/msvcp140.dll",
+      "bytes": 557728,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/msvcp140_1.dll",
+      "bytes": 35952,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/msvcp140_2.dll",
+      "bytes": 280200,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/msvcp140_atomic_wait.dll",
+      "bytes": 50304,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/msvcp140_codecvt_ids.dll",
+      "bytes": 31872,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/python.exe",
+      "bytes": 91648,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/python3.dll",
+      "bytes": 56320,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/python312.dll",
+      "bytes": 6970368,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/pythonw.exe",
+      "bytes": 90112,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/vcomp140.dll",
+      "bytes": 193152,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/vcruntime140.dll",
+      "bytes": 124544,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/vcruntime140_1.dll",
+      "bytes": 49792,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/concrt140.dll",
+      "bytes": 324208,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/ggml-base.dll",
+      "bytes": 694272,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/ggml-cpu.dll",
+      "bytes": 947200,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/ggml.dll",
+      "bytes": 61952,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/llama-common.dll",
+      "bytes": 8347136,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/llama.dll",
+      "bytes": 2715648,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/msvcp140.dll",
+      "bytes": 557728,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/msvcp140_1.dll",
+      "bytes": 35952,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/msvcp140_2.dll",
+      "bytes": 280200,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/msvcp140_atomic_wait.dll",
+      "bytes": 50304,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/msvcp140_codecvt_ids.dll",
+      "bytes": 31872,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo-speech.exe",
+      "bytes": 1867264,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo_speech_asr.dll",
+      "bytes": 4351488,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo_speech_asr_c.dll",
+      "bytes": 61440,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo_speech_nmt.dll",
+      "bytes": 249344,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo_speech_nmt_c.dll",
+      "bytes": 23552,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo_speech_speechlm.dll",
+      "bytes": 3715584,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/nemo_speech_tts.dll",
+      "bytes": 2102784,
+      "owner": "NeMo-Speech.cpp official runtime; per-component notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/vcomp140.dll",
+      "bytes": 193152,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/vcruntime140.dll",
+      "bytes": 124544,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "NeMoSpeechCPU/bin/vcruntime140_1.dll",
+      "bytes": 49792,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/libcrypto-3-x64.dll",
+      "bytes": 7863296,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/libffi-8.dll",
+      "bytes": 29184,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/libssl-3-x64.dll",
+      "bytes": 1577472,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/pyexpat.pyd",
+      "bytes": 211456,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/select.pyd",
+      "bytes": 18944,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/sqlite3.dll",
+      "bytes": 1642496,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/tcl86t.dll",
+      "bytes": 1839896,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/tk86t.dll",
+      "bytes": 1589528,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/unicodedata.pyd",
+      "bytes": 1127936,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/winsound.pyd",
+      "bytes": 18432,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/zlib1.dll",
+      "bytes": 146208,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_asyncio.pyd",
+      "bytes": 59392,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_bz2.pyd",
+      "bytes": 73216,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_ctypes.pyd",
+      "bytes": 116224,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_ctypes_test.pyd",
+      "bytes": 25088,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_decimal.pyd",
+      "bytes": 247296,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_elementtree.pyd",
+      "bytes": 122368,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_hashlib.pyd",
+      "bytes": 54784,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_lzma.pyd",
+      "bytes": 153088,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_msi.pyd",
+      "bytes": 33280,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_multiprocessing.pyd",
+      "bytes": 24064,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_overlapped.pyd",
+      "bytes": 44032,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_queue.pyd",
+      "bytes": 20480,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_socket.pyd",
+      "bytes": 71680,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_sqlite3.pyd",
+      "bytes": 112128,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_ssl.pyd",
+      "bytes": 165888,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testbuffer.pyd",
+      "bytes": 43520,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testcapi.pyd",
+      "bytes": 297984,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testclinic.pyd",
+      "bytes": 55296,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testconsole.pyd",
+      "bytes": 15360,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testimportmultiple.pyd",
+      "bytes": 13312,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testinternalcapi.pyd",
+      "bytes": 39936,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testmultiphase.pyd",
+      "bytes": 27648,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_testsinglephase.pyd",
+      "bytes": 18432,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_tkinter.pyd",
+      "bytes": 55296,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_uuid.pyd",
+      "bytes": 13824,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_wmi.pyd",
+      "bytes": 25600,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/DLLs/_zoneinfo.pyd",
+      "bytes": 36352,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/cffi-gen-src.exe",
+      "bytes": 47104,
+      "owner": "cffi==2.1.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/f2py.exe",
+      "bytes": 47104,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/hf.exe",
+      "bytes": 47104,
+      "owner": "huggingface_hub==0.36.2"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/huggingface-cli.exe",
+      "bytes": 47104,
+      "owner": "huggingface_hub==0.36.2"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/idna.exe",
+      "bytes": 47104,
+      "owner": "idna==3.21"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/isympy.exe",
+      "bytes": 47104,
+      "owner": "sympy==1.14.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/normalizer.exe",
+      "bytes": 47104,
+      "owner": "charset-normalizer==3.5.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/onnxruntime.dll",
+      "bytes": 17799168,
+      "owner": "sherpa-onnx-core==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/sherpa-onnx-c-api.dll",
+      "bytes": 4795392,
+      "owner": "sherpa-onnx-core==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/sherpa-onnx-cli.exe",
+      "bytes": 47104,
+      "owner": "sherpa_onnx==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/sherpa-onnx-cxx-api.dll",
+      "bytes": 271360,
+      "owner": "sherpa-onnx-core==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/tiny-agents.exe",
+      "bytes": 47104,
+      "owner": "huggingface_hub==0.36.2"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/torchfrtrace.exe",
+      "bytes": 47104,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/torchrun.exe",
+      "bytes": 47104,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/tqdm.exe",
+      "bytes": 47104,
+      "owner": "tqdm==4.70.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/transformers-cli.exe",
+      "bytes": 47104,
+      "owner": "transformers==4.57.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Scripts/transformers.exe",
+      "bytes": 47104,
+      "owner": "transformers==4.57.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_cffi_backend.cp312-win_amd64.pyd",
+      "bytes": 181248,
+      "owner": "cffi==2.1.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/charset_normalizer/cd.cp312-win_amd64.pyd",
+      "bytes": 119808,
+      "owner": "charset-normalizer==3.5.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/charset_normalizer/md.cp312-win_amd64.pyd",
+      "bytes": 211968,
+      "owner": "charset-normalizer==3.5.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/functorch/_C.cp312-win_amd64.pyd",
+      "bytes": 198656,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/builder.cp312-win_amd64.pyd",
+      "bytes": 92672,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/etree.cp312-win_amd64.pyd",
+      "bytes": 4106752,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/objectify.cp312-win_amd64.pyd",
+      "bytes": 1776128,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/sax.cp312-win_amd64.pyd",
+      "bytes": 128512,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/_elementpath.cp312-win_amd64.pyd",
+      "bytes": 154624,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/markupsafe/_speedups.cp312-win_amd64.pyd",
+      "bytes": 11776,
+      "owner": "MarkupSafe==3.0.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy.libs/libopenblas64__v0.3.23-293-gc2f4bdbb-gcc_10_3_0-2bde3a66a51006b2b53eb373ff767a3f.dll",
+      "bytes": 38168576,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_avif.cp312-win_amd64.pyd",
+      "bytes": 7893504,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_imaging.cp312-win_amd64.pyd",
+      "bytes": 2662400,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_imagingcms.cp312-win_amd64.pyd",
+      "bytes": 275456,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_imagingft.cp312-win_amd64.pyd",
+      "bytes": 2250752,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_imagingmath.cp312-win_amd64.pyd",
+      "bytes": 21504,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_imagingmorph.cp312-win_amd64.pyd",
+      "bytes": 12288,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_imagingtk.cp312-win_amd64.pyd",
+      "bytes": 14336,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/PIL/_webp.cp312-win_amd64.pyd",
+      "bytes": 415744,
+      "owner": "pillow==13.0.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/regex/_regex.cp312-win_amd64.pyd",
+      "bytes": 737280,
+      "owner": "regex==2026.12.8"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/safetensors/_safetensors_rust.pyd",
+      "bytes": 734720,
+      "owner": "safetensors==0.8.0"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/sentencepiece/_sentencepiece.cp312-win_amd64.pyd",
+      "bytes": 1010688,
+      "owner": "sentencepiece==0.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/cli-32.exe",
+      "bytes": 11776,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/cli-64.exe",
+      "bytes": 14336,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/cli-arm64.exe",
+      "bytes": 13824,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/cli.exe",
+      "bytes": 11776,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/gui-32.exe",
+      "bytes": 11776,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/gui-64.exe",
+      "bytes": 14336,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/gui-arm64.exe",
+      "bytes": 13824,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/setuptools/gui.exe",
+      "bytes": 11776,
+      "owner": "setuptools==84.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/tokenizers/tokenizers.pyd",
+      "bytes": 7395328,
+      "owner": "tokenizers==0.22.2"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/_C.cp312-win_amd64.pyd",
+      "bytes": 10752,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/yaml/_yaml.cp312-win_amd64.pyd",
+      "bytes": 252416,
+      "owner": "PyYAML==6.0.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_soundfile_data/libsndfile_x64.dll",
+      "bytes": 2364416,
+      "owner": "soundfile==0.13.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/html/diff.cp312-win_amd64.pyd",
+      "bytes": 240640,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/lxml/html/_difflib.cp312-win_amd64.pyd",
+      "bytes": 385536,
+      "owner": "lxml==6.2.1"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_multiarray_tests.cp312-win_amd64.pyd",
+      "bytes": 66048,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_multiarray_umath.cp312-win_amd64.pyd",
+      "bytes": 2842624,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_operand_flag_tests.cp312-win_amd64.pyd",
+      "bytes": 11264,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_rational_tests.cp312-win_amd64.pyd",
+      "bytes": 40448,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_simd.cp312-win_amd64.pyd",
+      "bytes": 2236928,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_struct_ufunc_tests.cp312-win_amd64.pyd",
+      "bytes": 13824,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/core/_umath_tests.cp312-win_amd64.pyd",
+      "bytes": 32768,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/fft/_pocketfft_internal.cp312-win_amd64.pyd",
+      "bytes": 110080,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/linalg/lapack_lite.cp312-win_amd64.pyd",
+      "bytes": 17920,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/linalg/_umath_linalg.cp312-win_amd64.pyd",
+      "bytes": 106496,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/bit_generator.cp312-win_amd64.pyd",
+      "bytes": 160768,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/mtrand.cp312-win_amd64.pyd",
+      "bytes": 582656,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_bounded_integers.cp312-win_amd64.pyd",
+      "bytes": 231936,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_common.cp312-win_amd64.pyd",
+      "bytes": 166400,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_generator.cp312-win_amd64.pyd",
+      "bytes": 689152,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_mt19937.cp312-win_amd64.pyd",
+      "bytes": 75776,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_pcg64.cp312-win_amd64.pyd",
+      "bytes": 81920,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_philox.cp312-win_amd64.pyd",
+      "bytes": 68608,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/numpy/random/_sfc64.cp312-win_amd64.pyd",
+      "bytes": 50688,
+      "owner": "numpy==1.26.4"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/pip/_vendor/distlib/t32.exe",
+      "bytes": 97792,
+      "owner": "pip==26.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/pip/_vendor/distlib/t64-arm.exe",
+      "bytes": 182784,
+      "owner": "pip==26.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/pip/_vendor/distlib/t64.exe",
+      "bytes": 108032,
+      "owner": "pip==26.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/pip/_vendor/distlib/w32.exe",
+      "bytes": 91648,
+      "owner": "pip==26.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/pip/_vendor/distlib/w64-arm.exe",
+      "bytes": 168448,
+      "owner": "pip==26.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/pip/_vendor/distlib/w64.exe",
+      "bytes": 101888,
+      "owner": "pip==26.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/sherpa_onnx/lib/onnxruntime.dll",
+      "bytes": 17799168,
+      "owner": "sherpa-onnx-core==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/sherpa_onnx/lib/sherpa-onnx-c-api.dll",
+      "bytes": 4795392,
+      "owner": "sherpa-onnx-core==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/sherpa_onnx/lib/sherpa-onnx-cxx-api.dll",
+      "bytes": 271360,
+      "owner": "sherpa-onnx-core==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/sherpa_onnx/lib/_sherpa_onnx.cp312-win_amd64.pyd",
+      "bytes": 6058496,
+      "owner": "sherpa_onnx==2.0.3"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/c10.dll",
+      "bytes": 1085952,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/libiomp5md.dll",
+      "bytes": 1614192,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/libiompstubs5md.dll",
+      "bytes": 43888,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/shm.dll",
+      "bytes": 15360,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/torch.dll",
+      "bytes": 9728,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/torch_cpu.dll",
+      "bytes": 262656512,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/torch_global_deps.dll",
+      "bytes": 9728,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/torch_python.dll",
+      "bytes": 18460672,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torch/lib/uv.dll",
+      "bytes": 195072,
+      "owner": "torch==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torchaudio/lib/libtorchaudio.pyd",
+      "bytes": 923648,
+      "owner": "torchaudio==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/torchaudio/lib/_torchaudio.pyd",
+      "bytes": 835584,
+      "owner": "torchaudio==2.9.1+cpu"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_sounddevice_data/portaudio-binaries/libportaudio32bit-asio.dll",
+      "bytes": 280576,
+      "owner": "sounddevice==0.5.6"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_sounddevice_data/portaudio-binaries/libportaudio32bit.dll",
+      "bytes": 260608,
+      "owner": "sounddevice==0.5.6"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_sounddevice_data/portaudio-binaries/libportaudio64bit-asio.dll",
+      "bytes": 343040,
+      "owner": "sounddevice==0.5.6"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_sounddevice_data/portaudio-binaries/libportaudio64bit.dll",
+      "bytes": 307712,
+      "owner": "sounddevice==0.5.6"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_sounddevice_data/portaudio-binaries/libportaudioarm64-asio.dll",
+      "bytes": 316416,
+      "owner": "sounddevice==0.5.6"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/site-packages/_sounddevice_data/portaudio-binaries/libportaudioarm64.dll",
+      "bytes": 293888,
+      "owner": "sounddevice==0.5.6"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/venv/scripts/nt/python.exe",
+      "bytes": 262144,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/Lib/venv/scripts/nt/pythonw.exe",
+      "bytes": 249856,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/tcl/dde1.4/tcldde14.dll",
+      "bytes": 37664,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/tcl/reg1.3/tclreg13.dll",
+      "bytes": 34584,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CPU bundle",
+      "path": "runtime/tcl/tix8.4.3/tix84.dll",
+      "bytes": 371200,
+      "owner": "Python/Tcl-Tk runtime; bundled notices"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/concrt140.dll",
+      "bytes": 324208,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/cublas64_13.dll",
+      "bytes": 50288240,
+      "owner": "NVIDIA CUDA 13 runtime redistributables in official NeMo archive",
+      "license_reference": "CUDA addon licenses/NeMoSpeech/nemo-speech/nvidia/cuda-runtime/EULA.txt"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/cublasLt64_13.dll",
+      "bytes": 477896816,
+      "owner": "NVIDIA CUDA 13 runtime redistributables in official NeMo archive",
+      "license_reference": "CUDA addon licenses/NeMoSpeech/nemo-speech/nvidia/cuda-runtime/EULA.txt"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/ggml-base.dll",
+      "bytes": 694784,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/ggml-cpu.dll",
+      "bytes": 947712,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/ggml-cuda.dll",
+      "bytes": 109736960,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/ggml.dll",
+      "bytes": 61952,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/llama-common.dll",
+      "bytes": 8347136,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/llama.dll",
+      "bytes": 2719232,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/msvcp140.dll",
+      "bytes": 557728,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/msvcp140_1.dll",
+      "bytes": 35952,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/msvcp140_2.dll",
+      "bytes": 280200,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/msvcp140_atomic_wait.dll",
+      "bytes": 50304,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/msvcp140_codecvt_ids.dll",
+      "bytes": 31872,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo-speech.exe",
+      "bytes": 1867264,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo_speech_asr.dll",
+      "bytes": 4367872,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo_speech_asr_c.dll",
+      "bytes": 61440,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo_speech_nmt.dll",
+      "bytes": 249344,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo_speech_nmt_c.dll",
+      "bytes": 23552,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo_speech_speechlm.dll",
+      "bytes": 3745280,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/nemo_speech_tts.dll",
+      "bytes": 14372352,
+      "owner": "NeMo-Speech.cpp official runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/vcomp140.dll",
+      "bytes": 193152,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/vcruntime140.dll",
+      "bytes": 124544,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "NeMoSpeech/bin/vcruntime140_1.dll",
+      "bytes": 49792,
+      "owner": "Microsoft Distributable Code",
+      "license_reference": "CPU bundle licenses/python-runtime/LICENSE.txt; preserve applicable distribution terms"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/pip.exe",
+      "bytes": 108381,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/pip3.12.exe",
+      "bytes": 108381,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/pip3.exe",
+      "bytes": 108381,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/python.exe",
+      "bytes": 262144,
+      "owner": "Python venv runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/pythonw.exe",
+      "bytes": 249856,
+      "owner": "Python venv runtime"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/torchfrtrace.exe",
+      "bytes": 108391,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Scripts/torchrun.exe",
+      "bytes": 108382,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/functorch/_C.cp312-win_amd64.pyd",
+      "bytes": 198656,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/_C.cp312-win_amd64.pyd",
+      "bytes": 10752,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/pip/_vendor/distlib/t32.exe",
+      "bytes": 97792,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/pip/_vendor/distlib/t64-arm.exe",
+      "bytes": 182784,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/pip/_vendor/distlib/t64.exe",
+      "bytes": 108032,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/pip/_vendor/distlib/w32.exe",
+      "bytes": 91648,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/pip/_vendor/distlib/w64-arm.exe",
+      "bytes": 168448,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/pip/_vendor/distlib/w64.exe",
+      "bytes": 101888,
+      "owner": "pip-26.3.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/bin/protoc.exe",
+      "bytes": 2800640,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/c10.dll",
+      "bytes": 1085952,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/c10_cuda.dll",
+      "bytes": 436736,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/caffe2_nvrtc.dll",
+      "bytes": 17920,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cublas64_12.dll",
+      "bytes": 113716224,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cublasLt64_12.dll",
+      "bytes": 674667520,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudart64_12.dll",
+      "bytes": 573952,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn64_9.dll",
+      "bytes": 266288,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_adv64_9.dll",
+      "bytes": 282445872,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_cnn64_9.dll",
+      "bytes": 4618272,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_engines_precompiled64_9.dll",
+      "bytes": 513926688,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_engines_runtime_compiled64_9.dll",
+      "bytes": 20201008,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_graph64_9.dll",
+      "bytes": 2420256,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_heuristic64_9.dll",
+      "bytes": 56823328,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cudnn_ops64_9.dll",
+      "bytes": 126508576,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cufft64_11.dll",
+      "bytes": 276121600,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cufftw64_11.dll",
+      "bytes": 163328,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cupti64_2025.1.1.dll",
+      "bytes": 4483664,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/curand64_10.dll",
+      "bytes": 71955968,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cusolver64_11.dll",
+      "bytes": 225683456,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cusolverMg64_11.dll",
+      "bytes": 157071360,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/cusparse64_12.dll",
+      "bytes": 379535872,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/libiomp5md.dll",
+      "bytes": 1614192,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/libiompstubs5md.dll",
+      "bytes": 43888,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/nvJitLink_120_0.dll",
+      "bytes": 77860352,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/nvperf_host.dll",
+      "bytes": 21641792,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/nvrtc-builtins64_128.dll",
+      "bytes": 6356480,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/nvrtc64_120_0.alt.dll",
+      "bytes": 86794240,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/nvrtc64_120_0.dll",
+      "bytes": 86728192,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/nvToolsExt64_1.dll",
+      "bytes": 48128,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/shm.dll",
+      "bytes": 15360,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/torch.dll",
+      "bytes": 9728,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/torch_cpu.dll",
+      "bytes": 262806528,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/torch_cuda.dll",
+      "bytes": 902919680,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/torch_global_deps.dll",
+      "bytes": 9728,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/torch_python.dll",
+      "bytes": 18810368,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/uv.dll",
+      "bytes": 195072,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torch/lib/zlibwapi.dll",
+      "bytes": 89088,
+      "owner": "torch-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torchaudio/lib/libctc_prefix_decoder.pyd",
+      "bytes": 6208512,
+      "owner": "torchaudio-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torchaudio/lib/libtorchaudio.pyd",
+      "bytes": 2923520,
+      "owner": "torchaudio-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torchaudio/lib/pybind11_prefixctc.pyd",
+      "bytes": 708608,
+      "owner": "torchaudio-2.9.1+cu128.dist-info"
+    },
+    {
+      "scope": "CUDA addon",
+      "path": "venv/Lib/site-packages/torchaudio/lib/_torchaudio.pyd",
+      "bytes": 835584,
+      "owner": "torchaudio-2.9.1+cu128.dist-info"
+    }
+  ],
+  "caveat": "Ownership mapping and notices inventory, not a legal opinion or a blanket compatibility guarantee."
+}

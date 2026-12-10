@@ -47,7 +47,7 @@ class EditorActions:
         ttk.Label(row, text="Поиск").pack(side="left", padx=(0, 6))
         self.find_entry = ttk.Entry(row, textvariable=self.query, width=25)
         self.find_entry.pack(side="left", padx=(0, 7))
-        self.filter_speaker = ttk.Combobox(row, state="readonly", width=16, values=("Все спикеры",))
+        self.filter_speaker = ttk.Combobox(row, state="readonly", width=16, values=("Все говорящие",))
         self.filter_speaker.current(0)
         self.filter_speaker.pack(side="left", padx=(0, 7))
         self.filter_speaker.bind("<<ComboboxSelected>>", self.filters_changed)
@@ -78,6 +78,7 @@ class EditorActions:
     def marker_changed(self, _value=None):
         duration = self.project["duration"] if self.project else 0
         self.player_stamp.set(f"{timecode(self.player_position.get())} / {timecode(duration)}")
+        self.highlight_position(self.player_position.get())
 
     def toggle_continuous(self):
         if self.continuous:
@@ -112,10 +113,19 @@ class EditorActions:
             return
         self.player_position.set(value)
         self.marker_changed()
+
+    def highlight_position(self, value):
+        if not self.project:
+            return
         rows = self.current_rows()
         index = bisect_right(self.play_starts, value) - 1
-        ident = str(index)
-        playing = ident if index >= 0 and value <= rows[index]["end"] + .1 and self.table.exists(ident) else None
+        playing = None
+        while index >= 0 and self.play_ends[index] >= value:
+            ident = str(index)
+            if value <= rows[index]["end"] and self.table.exists(ident):
+                playing = ident
+                break
+            index -= 1
         if playing == self.playing_row:
             return
         if self.playing_row is not None and self.table.exists(self.playing_row):
@@ -124,6 +134,7 @@ class EditorActions:
         self.playing_row = playing
         if playing is not None:
             self.table.item(playing, tags=(*self.table.item(playing, "tags"), "playing"))
+            self.table.see(playing)
 
     def reset_project_tools(self):
         self.undo_stack.clear()
@@ -140,11 +151,13 @@ class EditorActions:
         selected = self.filter_ids[index] if index > 0 else None
         ids = self.speakers(self.project)
         self.filter_ids = ["all", None, *ids] if self.project["diarization_enabled"] else ["all"]
-        names = ["Все спикеры", *[speaker_name(self.project, speaker) for speaker in self.filter_ids[1:]]]
+        names = ["Все говорящие", *[speaker_name(self.project, speaker) for speaker in self.filter_ids[1:]]]
         self.filter_speaker.configure(values=names)
         self.filter_speaker.current(self.filter_ids.index(selected) if index > 0 and selected in self.filter_ids else 0)
 
     def filters_changed(self, *_):
+        if hasattr(self, "show_times"):
+            self.refresh_controls()
         if self.project:
             self.commit_edit()
             self.refresh_table(self.selected)
@@ -153,7 +166,7 @@ class EditorActions:
         if index in reviewed or not self.project["diarization_enabled"]:
             return ""
         if turn.get("speaker") is None:
-            return "Спикер не определён"
+            return "Говорящий не определён"
         begin, end = turn["start"], turn["end"]
         left = bisect_right(self.overlap_ranges, begin, key=itemgetter(1))
         right = bisect_left(self.overlap_ranges, end, lo=left, key=itemgetter(0))

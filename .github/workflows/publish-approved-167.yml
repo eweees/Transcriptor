@@ -1,0 +1,62 @@
+name: Publish approved 1.6.7
+on:
+  push:
+    branches: ['release/publish-1.6.7']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: publish-approved-1.6.7
+  cancel-in-progress: false
+jobs:
+  authorize:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - shell: pwsh
+        run: |
+          if ((Get-Content VERSION -Raw).Trim() -ne '1.6.7') { throw 'Only approved version 1.6.7 may be published' }
+  prepare:
+    needs: authorize
+    uses: ./.github/workflows/windows-release.yml
+    with:
+      create_draft: true
+  publish:
+    needs: prepare
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Verify uploaded assets and publish authorized release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $release = gh api "repos/$repo/releases/tags/v1.6.7" | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if (-not $release.draft) { throw 'Release is already public; refusing replacement' }
+          if ($release.target_commitish -ne $env:GITHUB_SHA) { throw 'Release commit mismatch' }
+          gh release download v1.6.7 --repo $repo --pattern SHA256SUMS.txt --dir verification
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $expected = @{}
+          foreach ($line in Get-Content verification/SHA256SUMS.txt) {
+            if ($line -notmatch '^([0-9a-f]{64})  (Transcriptor-Windows-x64-1\.6\.7(?:-Setup\.exe|\.zip))$') { throw 'Invalid checksum entry' }
+            $expected[$Matches[2]] = 'sha256:' + $Matches[1]
+          }
+          if ($expected.Count -ne 2) { throw 'Expected installer and ZIP checksums' }
+          for ($attempt=0; $attempt -lt 6; $attempt++) {
+            $release = gh api "repos/$repo/releases/tags/v1.6.7" | ConvertFrom-Json
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $complete = $true
+            foreach ($name in $expected.Keys) {
+              $asset = @($release.assets | Where-Object name -eq $name)
+              if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded' -or $asset[0].size -le 0) { throw "Missing release asset: $name" }
+              if (-not $asset[0].digest) { $complete = $false; continue }
+              if ($asset[0].digest -ne $expected[$name]) { throw "Uploaded checksum mismatch: $name" }
+            }
+            if ($complete) { break }
+            Start-Sleep -Seconds 5
+          }
+          if (-not $complete) { throw 'GitHub asset digests are not available' }
+          gh release edit v1.6.7 --repo $repo --draft=false --latest
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

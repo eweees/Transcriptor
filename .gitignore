@@ -1,10 +1,56 @@
+# Python and tools
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+# Local products and private audit data
 /build/
 /dist/
+/audit/
+/cache/
+/output/
+/recordings/
+/profiles/
+*.sttproj
+*.log
+*.dmp
+*.part
+# Media is private unless an explicit reviewed fixture is added
 *.wav
+*.mp3
 *.webm
 *.mp4
-*.sttproj
+*.m4a
+*.flac
+*.ogg
+*.aac
+*.mkv
+*.mov
+# Downloaded components; repository metadata in assets remains visible
+/GigaAM/
+/NvidiaNemotron/
+/NeMoSpeech/
+/NeMoSpeechCPU/
+/runtime/
+/cuda/
+*.safetensors
+*.gguf
+*.onnx
 *.zip
-.venv/
+*.7z
+# Credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store

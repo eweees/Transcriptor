@@ -30,23 +30,70 @@ class JobQueue:
         self.seen = {}
         self.pending = {}
         self.jobs, self.watched, self.watch_options = [], "", {}
-        if self.path.is_file():
-            saved = json.loads(self.path.read_text(encoding="utf-8"))
+        self.backup = self.path.with_suffix(".backup.json")
+        self.recovery_notice = ""
+        saved = None
+        for candidate in (self.path, self.backup):
+            if not candidate.is_file():
+                continue
+            try:
+                saved = self.read_snapshot(candidate)
+                break
+            except (ValueError, KeyError, TypeError):
+                if candidate == self.path:
+                    preserved = self.path.with_name(f"queue-damaged-{uuid.uuid4().hex}.json")
+                    self.path.rename(preserved)
+                    self.recovery_notice = f"Повреждённая очередь сохранена в {preserved.name}"
+        if saved is not None:
             self.watched = saved.get("watched", "")
             self.watch_options = saved.get("watch_options", {})
             self.seen = saved.get("seen", {})
             self.jobs = saved["jobs"]
-            for job in self.jobs:
-                if self.result(job).is_file():
-                    job["state"] = "ready"
-                elif job["state"] == "running":
-                    job["state"] = "paused"
-                    job["detail"] = "Предыдущий запуск прервался. Нажмите «Возобновить»."
+        if self.recovery_notice:
+            known = {job["id"] for job in self.jobs}
+            for folder in self.root.iterdir():
+                result = folder / "Результат.sttproj"
+                if not result.is_file() or folder.name in known:
+                    continue
+                try:
+                    if uuid.UUID(hex=folder.name).hex != folder.name:
+                        continue
+                except ValueError:
+                    continue
+                self.jobs.append(dict(id=folder.name, file=str(result), state="ready",
+                                      detail="Восстановленный результат", elapsed=None, options={}))
+        for job in self.jobs:
+            if self.result(job).is_file():
+                job["state"] = "ready"
+            elif job["state"] == "running":
+                job.update(state="paused", detail="Прошлый запуск прервался. Нажмите «Возобновить».")
+        if saved is not None or self.recovery_notice:
             self.save()
+
+    @staticmethod
+    def read_snapshot(path):
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(snapshot, dict) or not isinstance(snapshot["jobs"], list):
+            raise ValueError("Некорректная очередь.")
+        if not isinstance(snapshot.get("watched", ""), str):
+            raise ValueError("Некорректная папка наблюдения.")
+        for field in ("seen", "watch_options"):
+            if not isinstance(snapshot.get(field, {}), dict):
+                raise ValueError("Некорректные настройки очереди.")
+        for job in snapshot["jobs"]:
+            if (not isinstance(job, dict) or not isinstance(job["id"], str)
+                    or uuid.UUID(hex=job["id"]).hex != job["id"]
+                    or job["state"] not in STATE_LABELS or not isinstance(job["file"], str)
+                    or not isinstance(job["options"], dict) or not isinstance(job["detail"], str)
+                    or (job["elapsed"] is not None and type(job["elapsed"]) not in (int, float))):
+                raise ValueError("Некорректная задача.")
+        return snapshot
 
     def save(self):
         state = dict(jobs=self.jobs, watched=self.watched, watch_options=self.watch_options, seen=self.seen)
-        atomic_write(self.path, lambda tmp: tmp.write_bytes(json_bytes(state)))
+        payload = json_bytes(state)
+        atomic_write(self.path, lambda tmp: tmp.write_bytes(payload))
+        atomic_write(self.backup, lambda tmp: tmp.write_bytes(payload))
 
     def folder(self, job):
         ident = uuid.UUID(hex=job["id"]).hex
@@ -57,11 +104,11 @@ class JobQueue:
 
     def enqueue(self, paths, options, *, defer_save=False):
         added = []
-        for path in paths:
-            path = Path(path).resolve(strict=True)
-            stamp = source_stamp(path)
+        sources = [Path(path).resolve(strict=True) for path in paths]
+        stamps = [source_stamp(path) for path in sources]
+        for path, stamp in zip(sources, stamps):
             key = file_key(path, stamp)
-            if any(j["key"] == key and j["options"] == options and j["state"] in ("queued", "running")
+            if any(j.get("key") == key and j["options"] == options and j["state"] in ("queued", "running")
                    for j in self.jobs):
                 continue
             job = dict(id=uuid.uuid4().hex, file=str(path), key=key, stamp=stamp,

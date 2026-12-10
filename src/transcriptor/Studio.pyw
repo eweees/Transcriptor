@@ -1,6 +1,8 @@
 """Offline desktop transcription studio."""
 import copy
 import json
+import logging
+from logging.handlers import RotatingFileHandler
 import os
 import queue
 import shutil
@@ -11,6 +13,7 @@ import threading
 import time
 import uuid
 import tkinter as tk
+from itertools import accumulate
 from math import sin
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
@@ -51,6 +54,7 @@ class Studio(QueueActions, EditorActions):
         self.last_job_finished = 0
         self.watch_error = None
         self.filter_ids, self.play_starts = ["all"], []
+        self.play_ends = []
         self.playing_row = None
         self.project = self.project_path = self.media = self.input = self.recording = self.recorder = None
         self.embedded = self.dirty = self.busy = False
@@ -67,7 +71,7 @@ class Studio(QueueActions, EditorActions):
         self.animation = 0
         self.showing_recorder = False
 
-        window.title("Расшифровка записей")
+        window.title("Транскрибатор")
         icon = ROOT / "studio.ico"
         if icon.is_file() and not MAC:
             window.iconbitmap(default=str(icon))
@@ -81,28 +85,46 @@ class Studio(QueueActions, EditorActions):
         base.pack(fill="both", expand=True)
         header = ttk.Frame(base)
         header.pack(fill="x")
-        logo = ROOT / "studio-mark.png"
-        if logo.is_file():
-            self.logo = tk.PhotoImage(file=logo)
-            ttk.Label(header, image=self.logo).pack(side="left", padx=(0, 10))
-        ttk.Label(header, text="Расшифровка записей", font=("Georgia", 25)).pack(side="left")
         self.help_btn = self.button(header, "Инструкция", self.help, side="right")
         info = ROOT / "help.png"
         if info.is_file():
             self.help_image = tk.PhotoImage(file=info)
-            self.help_btn.configure(image=self.help_image, compound="left")
-        self.mic_button = self.button(header, "Диктофон", self.switch_recorder, side="right")
-        microphone = ROOT / "mic.png"
-        if microphone.is_file():
-            self.mic_image = tk.PhotoImage(file=microphone)
-            self.mic_button.configure(image=self.mic_image, compound="left")
-        ttk.Label(header, text="Локально", style="Muted.TLabel").pack(side="right", padx=12)
+            self.help_btn.configure(image=self.help_image, text="", width=3)
+        self.mic_button = tk.Canvas(header, width=38, height=38, bg=CREAM,
+                                    highlightthickness=0, cursor="hand2", takefocus=True)
+        self.mic_button.pack(side="left")
+        from PIL import Image, ImageDraw, ImageTk
+        mic = Image.new("RGBA", (152,152), CREAM)
+        draw = ImageDraw.Draw(mic)
+        draw.ellipse((4,4,148,148), fill=GREEN)
+        draw.rounded_rectangle((64,34,88,88), radius=12, fill=PAPER)
+        draw.arc((48,51,104,108), start=0, end=180, fill=PAPER, width=7)
+        draw.line((76,108,76,124), fill=PAPER, width=7)
+        draw.line((61,124,91,124), fill=PAPER, width=7)
+        self.microphone_icon = ImageTk.PhotoImage(mic.resize((38,38),Image.Resampling.LANCZOS))
+        self.mic_button.create_image(19,19,image=self.microphone_icon)
+        self.mic_button.bind("<Button-1>", lambda _: self.switch_recorder())
+        self.mic_button.bind("<Return>", lambda _: self.switch_recorder())
+        self.mic_button.bind("<space>", lambda _: self.switch_recorder())
+        self.return_button = ttk.Button(header, text="← К расшифровке", command=self.switch_recorder)
+
+        self.gpu_name = None
+        self.cpu_name = "Процессор"
+        if sys.platform == "win32":
+            import winreg
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
+                    self.cpu_name = winreg.QueryValueEx(key, "ProcessorNameString")[0].strip()
+            except OSError:
+                pass
+        self.hardware_status = tk.StringVar(value="Проверяем устройства обработки…")
+        ttk.Label(header, textvariable=self.hardware_status, style="Muted.TLabel").pack(side="right", padx=12)
         self.content = ttk.Frame(base)
         self.content.pack(fill="both", expand=True, pady=(13, 9))
         self.transcript = ttk.Frame(self.content, padding=(0, 4))
         self.transcript.pack(fill="both", expand=True)
         self.recorder_tab = ttk.Frame(self.content, padding=(10, 14))
-        self.status = tk.StringVar(value="Выберите запись или откройте проект")
+        self.status = tk.StringVar(value=self.jobs.recovery_notice or "Выберите запись или откройте проект")
         status_row = self.row(base, (2, 5))
         self.processing_time = tk.StringVar(value="")
         ttk.Label(status_row, textvariable=self.processing_time, foreground=GREEN,
@@ -114,14 +136,35 @@ class Studio(QueueActions, EditorActions):
         self.progress = ttk.Progressbar(progress_row, mode="determinate")
         self.progress.pack(fill="x", side="left", expand=True)
         self.cancel_btn = self.button(progress_row, "Отменить обработку", self.cancel_processing, side="right")
+        status_row.pack_forget()
+        progress_row.pack_forget()
+        progress_row.pack(side="bottom", fill="x", pady=(4, 0))
+        status_row.pack(side="bottom", fill="x", pady=(2, 5))
+        self.content.pack_forget()
+        self.content.pack(fill="both", expand=True, pady=(13, 9))
         self.build_transcript()
+        self.welcome = ttk.Frame(self.transcript, height=250)
+        self.welcome.pack_propagate(False)
+        center = ttk.Frame(self.welcome)
+        center.place(relx=.5, y=8, anchor="n")
+        self.welcome_title = ttk.Label(center, text="Расшифровка аудио и видео", font=("Segoe UI", 23, "bold"))
+        self.welcome_title.pack(pady=(0, 10))
+        ttk.Label(center, text="Выберите один или несколько аудио- или видеофайлов", style="Muted.TLabel").pack(pady=(0, 18))
+        self.source_card = ttk.Label(center, text="", wraplength=650, justify="center", font=("Segoe UI", 12))
+        self.source_card.pack(pady=(8, 14))
+        self.welcome_action = self.button(center, "Выбрать файлы…", self.choose_media, action=True)
+        self.welcome_action.pack_configure(side="top", anchor="center", padx=0)
         self.build_recorder()
+        self.cancel_btn.pack_forget()
+        if self.jobs.jobs:
+            self.show_queue()
         window.bind("<Control-f>", lambda _: self.find_entry.focus_set())
         window.bind("<Control-z>", self.undo_edit)
         if MAC:
             window.bind("<Command-f>", lambda _: self.find_entry.focus_set())
             window.bind("<Command-z>", self.undo_edit)
         self.refresh_controls()
+        threading.Thread(target=self.detect_hardware, daemon=True).start()
         window.after(50, self.poll)
         window.after(1000, self.queue_tick)
 
@@ -129,32 +172,96 @@ class Studio(QueueActions, EditorActions):
         style = ttk.Style(self.window)
         style.theme_use("clam")
         style.configure(".", background=CREAM, foreground=INK, font=("Segoe UI", 10))
+        self.participant_switch_style(style)
         style.configure("Muted.TLabel", foreground=SOFT)
         style.configure("TButton", padding=(9, 6), bordercolor="#d9ddd4", relief="flat")
         style.map("TButton", background=[("active", SAGE)], foreground=[("disabled", "#7d877f")])
-        style.configure("Action.TButton", background=GREEN, foreground=PAPER)
+        style.configure("Action.TButton", background=GREEN, foreground=PAPER, padding=(18, 11), font=("Segoe UI", 11, "bold"))
         style.map("Action.TButton", background=[("disabled", "#e0e1d8"), ("active", "#355642")],
                   foreground=[("disabled", "#647069")])
-        style.configure("Treeview", background=PAPER, fieldbackground=PAPER, rowheight=27, borderwidth=0)
+        style.configure("Treeview", background=PAPER, fieldbackground=PAPER, rowheight=32, borderwidth=0, font=("Segoe UI", 11))
         style.map("Treeview", background=[("selected", SAGE)], foreground=[("selected", INK)])
         style.configure("Horizontal.TProgressbar", background="#8aa996", troughcolor="#e4e6dc", thickness=5)
-        self.switch_icons = [self.switch_icon(on) for on in (False, True)]
-        style.element_create("StudioSwitch.indicator", "image", self.switch_icons[0],
-                             ("selected", self.switch_icons[1]), width=36)
-        style.layout("Switch.TCheckbutton", [
-            ("Checkbutton.padding", {"sticky": "nswe", "children": [
-                ("StudioSwitch.indicator", {"side": "left", "sticky": ""}),
-                ("Checkbutton.focus", {"side": "left", "sticky": "w", "children": [
-                    ("Checkbutton.label", {"sticky": "nswe"})]})]})])
+    def detect_hardware(self):
+        candidates = [self.data / "cuda", self.assets, ROOT.parent]
+        for path in dict.fromkeys(candidates):
+            if (path / "ready.json").is_file():
+                try:
+                    ready = json.loads((path / "ready.json").read_text(encoding="utf-8"))
+                    if Path(ready["base_runtime"]).resolve() != RUNTIME.resolve():
+                        continue
+                except (OSError, ValueError, KeyError, TypeError):
+                    continue
+            python = path / "venv/Scripts/python.exe"
+            if not (python.is_file() and (path / "NeMoSpeech/bin/nemo-speech.exe").is_file()
+                    and ((path / "ready.json").is_file() or (path / "GigaAM/model.safetensors").is_file())):
+                continue
+            try:
+                probe = subprocess.run([str(python), "-I", "-c",
+                    "import torch; print(torch.cuda.get_device_name(0) if torch.cuda.is_available() else '')"],
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=25,
+                    creationflags=HIDE)
+                name = probe.stdout.strip()
+                if probe.returncode == 0 and name:
+                    self.events.put(("hardware", (path, name)))
+                    return
+            except (OSError, subprocess.TimeoutExpired):
+                continue
+        self.events.put(("hardware", (ROOT, None)))
 
-    def switch_icon(self, on):
+    def install_cuda(self):
+        if self.busy:
+            messagebox.showinfo("NVIDIA", "Дождитесь завершения обработки.", parent=self.window)
+            return
+        if not messagebox.askyesno("Ускорение NVIDIA", "Будут загружены официальные компоненты PyTorch CUDA и NeMo. "
+                "Требуются интернет, совместимый драйвер NVIDIA и не менее 10 ГБ свободного места. "
+                "Установка откроется в отдельном окне. После завершения перезапустите приложение. Продолжить?", parent=self.window):
+            return
+        self.close_worker()
+        subprocess.Popen([str(python_executable(RUNTIME)), "-I", "-X", "utf8",
+                          str(ROOT / "scripts/setup_cuda.py"), str(self.data / "cuda")],
+                         creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
+
+    def hardware_changed(self, result):
+        self.assets, self.gpu_name = result
+        self.device_menu.delete(0, "end")
+        options = [("Авто", "Авто · " + (self.gpu_name or self.cpu_name)),
+                   ("Процессор", "Процессор · " + self.cpu_name)]
+        if self.gpu_name:
+            options.append(("NVIDIA CUDA", "Видеокарта · " + self.gpu_name))
+        self.device.configure(values=[key for key, label in options])
+        for key, label in options:
+            self.device_menu.add_radiobutton(label=label, value=key, variable=self.device_choice,
+                                            command=self.select_device)
+        if not self.gpu_name:
+            self.device_menu.add_separator()
+            self.device_menu.add_command(label="Установить ускорение NVIDIA…", command=self.install_cuda)
+        if not self.busy:
+            self.select_device()
+
+    def select_device(self):
+        if self.busy:
+            self.device_choice.set(self.device.get())
+            return
+        self.device.set(self.device_choice.get())
+        selected = self.gpu_name if self.device.get() != "Процессор" and self.gpu_name else self.cpu_name
+        self.hardware_status.set("Выбрано · " + selected)
+
+    def participant_switch_style(self, style):
         from PIL import Image, ImageDraw, ImageTk
-        pic = Image.new("RGBA", (144, 72))
-        draw = ImageDraw.Draw(pic)
-        draw.rounded_rectangle((1, 2, 127, 69), radius=33, fill=GREEN if on else "#d2d7cf")
-        x = 68 if on else 8
-        draw.ellipse((x, 9, x + 53, 62), fill=PAPER)
-        return ImageTk.PhotoImage(pic.resize((36, 18), Image.Resampling.LANCZOS))
+        self.participant_icons = []
+        for on in (False, True):
+            picture = Image.new("RGBA", (176, 80), CREAM)
+            draw = ImageDraw.Draw(picture)
+            draw.rounded_rectangle((2, 4, 142, 76), radius=36, fill=GREEN if on else "#9ba79e")
+            x = 74 if on else 10
+            draw.ellipse((x, 12, x+56, 68), fill=PAPER)
+            self.participant_icons.append(ImageTk.PhotoImage(picture.resize((44,20), Image.Resampling.LANCZOS)))
+        style.element_create("Participant.indicator", "image", self.participant_icons[0],
+                             ("selected", self.participant_icons[1]))
+        style.layout("Participant.TCheckbutton", [("Checkbutton.padding", {"children": [
+            ("Participant.indicator", {"side": "left", "sticky": ""}),
+            ("Checkbutton.label", {"side": "left"})]})])
 
     def help(self):
         if self.help_window and self.help_window.winfo_exists():
@@ -171,16 +278,20 @@ class Studio(QueueActions, EditorActions):
         for title, body in (
             ("1 · Добавьте запись", "Откройте аудио или видео. Чтобы записать голос в приложении, "
              "выберите «Диктофон», остановите запись и нажмите «Использовать запись»."),
-            ("2 · Запустите расшифровку", "Нажмите «Расшифровать запись». По завершении рядом со строкой состояния "
+            ("2 · Запустите расшифровку", "Нажмите «Расшифровать» или «Расшифровать все». По завершении рядом со строкой состояния "
              "появится время обработки."),
-            ("3 · Проверьте текст", "Выберите реплику, чтобы прослушать её или подписать спикера. "
+            ("3 · Проверьте текст", "Выберите реплику, чтобы прослушать её или подписать говорящего. "
              "Нажмите на время в таблице, чтобы слушать запись дальше. Поиск, фильтр и «Спорные» помогают вычитать текст."),
             ("4 · Сохраните результат", "Для дальнейшей работы сохраните проект. Для чтения или отправки "
-             "выберите формат файла внизу окна. Несколько файлов и автоматическую папку можно добавить в «Очередь»."),
+             "нажмите «Сохранить файл…» и выберите формат. Несколько файлов выбираются одновременно. Наблюдение за папкой доступно в меню «Файл»."),
         ):
             ttk.Label(panel, text=title, font=("Segoe UI", 10, "bold")).pack(anchor="w")
             ttk.Label(panel, text=body, style="Muted.TLabel", justify="left", wraplength=500).pack(anchor="w", pady=(3, 10))
         self.button(panel, "Закрыть", popup.destroy, side="right")
+        popup.update_idletasks()
+        x = self.window.winfo_rootx() + (self.window.winfo_width() - popup.winfo_reqwidth()) // 2
+        y = self.window.winfo_rooty() + (self.window.winfo_height() - popup.winfo_reqheight()) // 2
+        popup.geometry(f"+{max(0, x)}+{max(0, y)}")
         popup.bind("<Escape>", lambda _: popup.destroy())
 
     def draw_models(self):
@@ -189,32 +300,27 @@ class Studio(QueueActions, EditorActions):
         if width < 360:
             return
         c.delete("all")
-        split = self.model_split if self.model_stage else self.split.get()
-        mid = width / 2
-        if split:
-            c.create_line(mid - 17, 32, mid + 17, 32, fill="#7e8e83", arrow="last")
-            if self.model_stage in ("[2/4]", "[3/4]"):
-                x = mid - 12 + self.animation % 13 * 2
-                c.create_oval(x-3, 29, x+3, 35, fill=GREEN, outline="")
-        for left, right, stage, name, job, base, accent in (
-            (1, mid - 23, "[2/4]", "Nemotron", "Различает голоса", SAGE, GREEN),
-            (mid + 23, width - 1, "[3/4]", "GigaAM", "Распознаёт речь", LILAC, "#635483"),
-        ):
-            disabled = name == "Nemotron" and not split
-            active = self.model_stage == stage and not disabled
-            done = self.model_stage in ("[4/4]", "done") or (name == "Nemotron" and self.model_stage == "[3/4]")
-            status = "Выключен" if disabled else "Работает" if active else "Готово" if done else "Ожидает"
-            c.create_rectangle(left, 1, right, 62, fill=PAPER if disabled else base,
-                               width=2 if active else 1, outline=accent if active else "#dedfd5")
-            c.create_text(left + 12, 18, text=name, anchor="w", fill=SOFT if disabled else INK,
-                          font=("Segoe UI", 11, "bold"))
-            c.create_text(left + 12, 40, text=f"{job}  ·  {status}" if not disabled else status,
-                          anchor="w", fill=SOFT, font=("Segoe UI", 9))
-            if not disabled and right-left > 230:
-                for i in range(10):
-                    h = 2 + 11 * abs(sin(self.animation * .31 + i)) if active else 2
-                    x = right - 60 + i * 5
-                    c.create_line(x, 25-h, x, 25+h, fill=accent, width=2, capstyle="round")
+        active = self.model_stage in ("[1/4]", "[2/4]", "[3/4]", "[4/4]")
+        x, y = 28, 29
+        c.create_polygon(x-17,y-9,x-17,y-25,x-3,y-14, fill="#c78255", outline="")
+        c.create_polygon(x+17,y-9,x+17,y-25,x+3,y-14, fill="#c78255", outline="")
+        c.create_oval(x-20,y-16,x+20,y+18,fill="#d99a6c",outline="")
+        c.create_polygon(x-18,y,x,y+18,x+18,y,x,y+7,fill="#fff4df",outline="")
+        for eye in (-8,8):
+            c.create_oval(x+eye-2,y-5,x+eye+1,y-2,fill=INK,outline="")
+        c.create_oval(x-2,y+7,x+2,y+10,fill=INK,outline="")
+        c.create_rectangle(57,18,89,48,fill=PAPER,outline="#acb6a8")
+        for line in range(3):
+            c.create_line(62,26+line*6,82,26+line*6,fill="#bac5b4")
+        if self.model_stage == "[2/4]":
+            for radius in (5, 10):
+                c.create_arc(39-radius, 5-radius, 39+radius, 5+radius, start=280, extent=120,
+                             outline=GREEN, width=1 + (self.animation // 5) % 2, style="arc")
+        offset = 3*sin(self.animation*.5) if self.model_stage == "[3/4]" else 0
+        c.create_line(78+offset,35,91+offset,17,fill=GREEN,width=3)
+        labels = {"[1/4]":"Подготавливаем запись", "[2/4]":"Различаем голоса · Nemotron",
+                  "[3/4]":"Записываем речь · GigaAM", "[4/4]":"Готовим результат", "done":"Готово — запись распознана"}
+        c.create_text(110,30,text=labels.get(self.model_stage,"Готово — запись распознана" if self.project else "Выберите запись для распознавания" if not self.input else "Запись готова к распознаванию"),anchor="w",fill=INK,font=("Segoe UI",11))
 
     def button(self, row, text, callback, *, side="left", action=False):
         widget = ttk.Button(row, text=text, command=callback, style="Action.TButton" if action else "TButton")
@@ -228,44 +334,90 @@ class Studio(QueueActions, EditorActions):
 
     def build_transcript(self):
         toolbar = self.row(self.transcript)
-        self.choose_btn = self.button(toolbar, "Открыть аудио / видео", self.choose_media)
-        self.open_btn = self.button(toolbar, "Открыть сохранённую работу", self.request_open)
+        self.choose_btn = self.button(toolbar, "Выбрать файлы…", self.choose_media)
+        self.open_btn = self.button(toolbar, "Открыть проект…", self.request_open)
         self.save_btn = self.button(toolbar, "Сохранить работу", self.request_save)
         self.link_btn = self.button(toolbar, "Найти запись…", self.relink)
-        self.button(toolbar, "Очередь…", self.show_queue)
-        self.run_btn = self.button(toolbar, "Расшифровать запись", self.start_transcription, side="right", action=True)
-        self.filename = tk.StringVar(value="Откройте файл или запишите голос через «Диктофон»")
+
+        self.run_btn = self.button(toolbar, "Расшифровать", self.start_transcription, side="right", action=True)
+        self.filename = tk.StringVar(value="")
         ttk.Label(self.transcript, textvariable=self.filename, style="Muted.TLabel", wraplength=830).pack(anchor="w", pady=(6, 0))
-        options = self.row(self.transcript, (9, 10))
-        self.split = tk.BooleanVar(value=True)
+        options = self.options_row = self.row(self.transcript, (9, 10))
+        try:
+            self.preferences = json.loads((self.data / "preferences.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            self.preferences = {}
+        if not isinstance(self.preferences, dict):
+            self.preferences = {}
+        self.split = tk.BooleanVar(value=self.preferences.get("separate", True))
         self.use_profiles = tk.BooleanVar(value=False)
-        self.split_check = ttk.Checkbutton(options, text="Различать спикеров", variable=self.split,
-                                           command=self.split_changed, style="Switch.TCheckbutton")
+        self.split_check = ttk.Checkbutton(options, text="Разделять участников", variable=self.split,
+                                           command=self.split_changed, style="Participant.TCheckbutton")
         self.split_check.pack(side="left")
-        self.profile_check = ttk.Checkbutton(options, text="Подсказывать имена", variable=self.use_profiles,
-                                             style="Switch.TCheckbutton")
+        self.profile_check = ttk.Checkbutton(options, text="Узнавать знакомые голоса", variable=self.use_profiles,
+                                             style="TCheckbutton")
         self.profile_check.pack(side="left", padx=12)
+        self.profile_check.configure(command=lambda: self.status.set("Имена будут предложены по ранее сохранённым образцам голоса" if self.use_profiles.get() else "Режим знакомых голосов выключен"))
         self.device = ttk.Combobox(options, values=["Авто", "Процессор"] + (
             ["NVIDIA CUDA"] if self.assets != ROOT else []), width=15, state="readonly")
         self.device.set("Авто")
-        self.device.pack(side="right")
-        ttk.Label(options, text="Устройство", style="Muted.TLabel").pack(side="right", padx=7)
+
         model_row = self.row(self.transcript, (0, 9))
         self.summary = tk.StringVar(value="")
-        ttk.Label(model_row, textvariable=self.summary, style="Muted.TLabel").pack(side="right", padx=(12, 0))
-        self.models = tk.Canvas(model_row, height=64, bg=CREAM, highlightthickness=0)
+
+        self.models = tk.Canvas(model_row, height=52, bg=CREAM, highlightthickness=0)
         self.models.pack(side="left", fill="x", expand=True)
         self.models.bind("<Configure>", lambda _: self.draw_models())
-        editor = self.row(self.transcript, (0, 7))
-        self.voices_btn = self.button(editor, "Все спикеры", self.speaker_dialog)
+        self.results_frame = ttk.Frame(self.transcript)
+        self.results_frame.pack(fill="both", expand=True)
+        editor = self.row(self.results_frame, (0, 7))
+        self.voices_btn = self.button(editor, "Все говорящие", self.speaker_dialog)
         self.clean_btn = self.button(editor, "Подготовить для чтения", self.cleanup_dialog)
-        self.version = ttk.Combobox(editor, values=("Текст с правками", "Вариант для чтения", "Как распознано"),
+        self.build_tools(self.results_frame)
+        self.search_tools = self.find_entry.master
+        self.version = ttk.Combobox(self.find_entry.master, values=("Текст с правками", "Вариант для чтения", "Как распознано"),
                                     state="readonly", width=21)
         self.version.current(0)
-        self.version.pack(side="right")
+
         self.version.bind("<<ComboboxSelected>>", self.version_changed)
-        self.build_tools(self.transcript)
-        table_frame = ttk.Frame(self.transcript)
+        self.version.pack(in_=self.find_entry.master, side="right")
+        editor.pack_forget()
+        self.show_times = tk.BooleanVar(value=False)
+        self.queue_visible = tk.BooleanVar(value=False)
+        self.show_speakers = tk.BooleanVar(value=True)
+        table_options = self.row(self.results_frame, (0, 6))
+        ttk.Checkbutton(table_options, text="Таймкоды", variable=self.show_times, command=self.refresh_controls).pack(side="left", padx=(0, 12))
+        self.speakers_toggle = ttk.Checkbutton(table_options, text="Говорящие", variable=self.show_speakers, command=self.refresh_controls)
+        self.speakers_toggle.pack(side="left")
+        ttk.Label(table_options, textvariable=self.summary, style="Muted.TLabel").pack(side="right")
+        view = tk.Menu(self.window, tearoff=False)
+        view.add_checkbutton(label="Список записей", variable=self.queue_visible, command=self.toggle_queue)
+        view.add_checkbutton(label="Показывать таймкоды", variable=self.show_times, command=self.refresh_controls)
+        device_menu = self.device_menu = tk.Menu(view, tearoff=False)
+        self.device_choice = tk.StringVar(value=self.device.get())
+        for name in self.device.cget("values"):
+            device_menu.add_radiobutton(label=name, variable=self.device_choice,
+                                        command=self.select_device)
+        view.add_cascade(label="Устройство обработки", menu=device_menu)
+        files = tk.Menu(self.window, tearoff=False)
+        files.add_command(label="Открыть проект…", command=self.request_open)
+        files.add_command(label="Сохранить проект…", command=self.request_save)
+        files.add_command(label="Наблюдать за папкой…", command=self.set_watch_folder)
+        files.add_command(label="Отключить наблюдение", command=self.stop_watch_folder)
+        edit_menu = tk.Menu(self.window, tearoff=False)
+        edit_menu.add_command(label="Подготовить для чтения…", command=self.cleanup_dialog)
+        edit_menu.add_command(label="Найти и заменить…", command=self.replace_dialog)
+        edit_menu.add_command(label="Отменить правку", command=self.undo_edit)
+        menu = tk.Menu(self.window)
+        menu.add_cascade(label="Файл", menu=files)
+        menu.add_cascade(label="Правка", menu=edit_menu)
+        menu.add_cascade(label="Вид", menu=view)
+        self.window.configure(menu=menu)
+        edit_menu.add_command(label="Участники и знакомые голоса…", command=self.speaker_dialog)
+        self.file_menu, self.edit_menu = files, edit_menu
+        for widget in (self.open_btn, self.save_btn, self.clean_btn, self.replace_btn, self.undo_btn, self.voices_btn):
+            widget.pack_forget()
+        table_frame = ttk.Frame(self.results_frame)
         table_frame.pack(fill="both", expand=True)
         self.table = ttk.Treeview(table_frame, show="headings", columns=("time", "speaker", "text", "review"),
                                   selectmode="browse", height=4)
@@ -277,33 +429,51 @@ class Studio(QueueActions, EditorActions):
         self.table.configure(yscrollcommand=scroll.set)
         scroll.pack(side="right", fill="y")
         self.table.pack(side="left", fill="both", expand=True)
+        self.empty_table = ttk.Label(self.table, text="Расшифрованные реплики появятся здесь", style="Muted.TLabel")
         self.table.bind("<<TreeviewSelect>>", self.select_turn)
         self.table.bind("<Double-1>", self.table_double_click)
         self.table.bind("<ButtonRelease-1>", self.timestamp_click)
         self.table.bind("<F2>", lambda _: self.rename_selected_speaker())
         self.table.tag_configure("review", foreground="#805022")
-        self.table.tag_configure("playing", background="#e9e3f2")
-        self.build_player(self.transcript)
-        self.text = tk.Text(self.transcript, height=3, wrap="word", background=PAPER, fg=INK,
+        self.table.tag_configure("playing", background=SAGE)
+        self.build_player(self.results_frame)
+        self.edit_label = ttk.Label(self.results_frame, text="Редактирование реплики · правки применяются автоматически", style="Muted.TLabel")
+        self.edit_label.pack(anchor="w")
+        self.text = tk.Text(self.results_frame, height=2, wrap="word", background=PAPER, fg=INK,
                             relief="flat", padx=10, pady=8, font=("Segoe UI", 11))
         self.text.pack(fill="x", pady=(7, 5))
         self.text.bind("<FocusOut>", lambda _: self.commit_edit())
         self.text.bind("<Control-Return>", lambda _: (self.commit_edit(), "break")[1])
-        editbar = self.row(self.transcript, (0, 7))
+        editbar = self.row(self.results_frame, (0, 7))
         self.play_btn = self.button(editbar, "▶ Слушать реплику", self.play_turn)
         self.speaker_choice = ttk.Combobox(editbar, state="disabled", width=23)
-        self.speaker_choice.pack(side="left", padx=(3, 5))
+
         self.speaker_choice.bind("<<ComboboxSelected>>", self.assign_speaker)
-        self.rename_btn = self.button(editbar, "Подписать спикера", self.rename_selected_speaker)
+        self.speaker_choice.set("Говорящий в реплике")
+        self.rename_btn = self.button(editbar, "Подписать говорящего", self.rename_selected_speaker)
         self.review_btn = self.button(editbar, "Отметить проверенным", self.toggle_reviewed, side="right")
-        footer = self.row(self.transcript)
-        ttk.Label(footer, text="Формат файла").pack(side="left", padx=(0, 8))
+        footer = self.row(self.results_frame)
+
         self.formats = ttk.Combobox(footer, values=list(FORMATS), state="readonly", width=9)
         self.formats.current(0)
-        self.formats.pack(side="left", padx=(0, 8))
+
         self.export_timestamps = tk.BooleanVar(value=True)
-        ttk.Checkbutton(footer, text="Таймкоды в TXT / Word / PDF", variable=self.export_timestamps).pack(side="left", padx=(0, 8))
-        self.export_btn = self.button(footer, "Сохранить файл…", self.request_export, action=True)
+
+        self.export_btn = self.button(footer, "Сохранить файл…", self.export_dialog, action=True)
+        # Reserve controls below the table before allocating expandable space.
+        children = list(self.results_frame.winfo_children())
+        trailing = children[children.index(table_frame) + 1:]
+        for widget in trailing:
+            if widget.winfo_manager():
+                widget.pack_forget()
+        for widget in reversed(trailing):
+            if widget is not self.formats:
+                widget.pack(side="bottom", fill="x", pady=3)
+        self.result_details = trailing
+        self.table_options = table_options
+        table_frame.pack_forget()
+        table_frame.pack(fill="both", expand=True)
+
 
     def build_recorder(self):
         ttk.Label(self.recorder_tab, text="Диктофон", font=("Georgia", 22)).pack(anchor="w")
@@ -315,6 +485,17 @@ class Studio(QueueActions, EditorActions):
         self.mic_refresh = self.button(row, "Настройки звука", self.open_sound_settings, side="right")
         self.record_clock = tk.StringVar(value="00:00")
         ttk.Label(self.recorder_tab, textvariable=self.record_clock, font=("Segoe UI", 34)).pack(anchor="w")
+        fox = tk.Canvas(self.recorder_tab, width=110, height=60, bg=CREAM, highlightthickness=0)
+        fox.pack(anchor="w", pady=5)
+        fox.create_polygon(15,35,18,8,35,20,52,8,57,35,36,52, fill="#d99a6c", outline="")
+        fox.create_polygon(18,33,36,49,54,33,36,38, fill="#fff4df", outline="")
+        for x in (27,44):
+            fox.create_oval(x,27,x+3,30,fill=INK,outline="")
+        fox.create_oval(33,38,38,42,fill=INK,outline="")
+        fox.create_oval(76,15,88,36,fill=GREEN,outline="")
+        fox.create_arc(71,21,93,43,start=180,extent=180,style="arc",outline=GREEN,width=2)
+        fox.create_line(82,43,82,52,fill=GREEN,width=2)
+        fox.create_line(75,52,89,52,fill=GREEN,width=2)
         self.level = ttk.Progressbar(self.recorder_tab)
         self.level.pack(fill="x", pady=(4, 16))
         actions = self.row(self.recorder_tab)
@@ -330,11 +511,13 @@ class Studio(QueueActions, EditorActions):
         if self.showing_recorder:
             self.transcript.pack_forget()
             self.recorder_tab.pack(fill="both", expand=True)
-            self.mic_button.configure(text="← К расшифровке", image="")
+            self.mic_button.pack_forget()
+            self.return_button.pack(side="left")
         else:
             self.recorder_tab.pack_forget()
             self.transcript.pack(fill="both", expand=True)
-            self.mic_button.configure(text="Диктофон", image=getattr(self, "mic_image", ""))
+            self.return_button.pack_forget()
+            self.mic_button.pack(side="left")
         if self.showing_recorder and not self.busy and not self.recorder:
             self.load_microphones()
 
@@ -359,7 +542,41 @@ class Studio(QueueActions, EditorActions):
 
     def refresh_controls(self):
         active = not self.busy and self.recorder is None
+        if not active:
+            self.close_export_panel()
+        ready_input = bool(self.input or self.project or self.jobs.jobs)
+        if ready_input:
+            self.welcome.pack_forget()
+            if not self.options_row.winfo_manager():
+                self.options_row.pack(fill="x", pady=(9, 10), **({"before": self.results_frame} if self.results_frame.winfo_manager() else {}))
+            if not self.choose_btn.winfo_manager():
+                self.choose_btn.pack(side="left", padx=6)
+            if not self.run_btn.winfo_manager():
+                self.run_btn.pack(side="right", padx=6)
+        else:
+            if not self.options_row.winfo_manager():
+                self.options_row.pack(fill="x", before=self.results_frame, pady=(9, 10))
+            self.choose_btn.pack_forget()
+            self.run_btn.pack_forget()
+            if not self.welcome.winfo_manager():
+                self.welcome.pack(fill="x", before=self.options_row, pady=(6, 12))
+
+        if not (self.input or self.project or self.busy):
+            self.choose_btn.pack_forget()
+        if not self.input or not (self.project or self.busy):
+            self.run_btn.pack_forget()
+
         current = self.project is not None
+        if not current and not self.busy:
+            if not self.welcome.winfo_manager():
+                self.welcome.pack(fill="x", before=self.options_row, pady=(6, 12))
+            paths = getattr(self, "pending_files", None) or ([self.input] if self.input else [])
+            self.welcome_title.configure(text="Записи готовы к расшифровке" if paths else "Расшифровка аудио и видео")
+            self.source_card.configure(text="\n".join(Path(path).name for path in paths[:4]) + (f"\nЕщё файлов · {len(paths)-4}" if len(paths)>4 else ""))
+            self.welcome_action.configure(text=f"Расшифровать все ({len(paths)})" if len(paths)>1 else "Расшифровать" if paths else "Выбрать файлы…",
+                                          command=self.start_transcription if paths else self.choose_media)
+        else:
+            self.welcome.pack_forget()
         diar = current and self.project["diarization_enabled"]
         row = current and self.selected is not None
         edit = row and self.version.current() != 2
@@ -380,13 +597,26 @@ class Studio(QueueActions, EditorActions):
         )
         for widget, enabled in conditions:
             widget.configure(state="normal" if enabled else "disabled")
+        if self.current_job and not self.cancel_btn.winfo_manager():
+            self.cancel_btn.pack(side="right", padx=6)
+        elif not self.current_job:
+            self.cancel_btn.pack_forget()
+        for menu, index, widget in ((self.file_menu, 0, self.open_btn), (self.file_menu, 1, self.save_btn),
+                                    (self.edit_menu, 0, self.clean_btn), (self.edit_menu, 1, self.replace_btn),
+                                    (self.edit_menu, 2, self.undo_btn), (self.edit_menu, 3, self.voices_btn)):
+            menu.entryconfigure(index, state="disabled" if widget.instate(["disabled"]) else "normal")
         self.cancel_btn.configure(state="normal" if self.current_job and self.cancel_path and not self.cancel_path.exists()
                                   else "disabled")
         if current and not self.media:
             if not self.link_btn.winfo_manager():
-                self.link_btn.pack(side="left", padx=(0, 6), before=self.run_btn)
+                self.link_btn.pack(side="left", padx=(0, 6))
         else:
             self.link_btn.pack_forget()
+        if row and diar and edit:
+            if not self.speaker_choice.winfo_manager():
+                self.speaker_choice.pack(side="left", padx=8)
+        else:
+            self.speaker_choice.pack_forget()
         self.speaker_choice.configure(state="readonly" if active and row and diar and self.version.current() == 0 else "disabled")
         self.filter_speaker.configure(state="readonly" if active and diar else "disabled")
         reviewed = row and self.selected in self.project.get("reviewed_turns", [])
@@ -394,6 +624,34 @@ class Studio(QueueActions, EditorActions):
         for widget in (self.device, self.formats, self.version):
             widget.configure(state="readonly" if active else "disabled")
         self.text.configure(state="normal" if active and edit else "disabled")
+        if current and not self.results_frame.winfo_manager():
+            self.results_frame.pack(fill="both", expand=True)
+        elif not current and not self.results_frame.winfo_manager():
+            self.results_frame.pack(fill="both", expand=True)
+        self.speakers_toggle.configure(state="normal" if active and diar else "disabled")
+        if current:
+            if not self.search_tools.winfo_manager():
+                self.search_tools.pack(fill="x", before=self.table_options if self.table_options.winfo_manager() else self.table.master, pady=(0, 7))
+            self.empty_table.place_forget()
+            if not self.table_options.winfo_manager():
+                self.table_options.pack(fill="x", before=self.table.master, pady=(0, 6))
+            for widget in reversed(self.result_details):
+                if not widget.winfo_manager():
+                    widget.pack(side="bottom", fill="x", pady=3)
+        else:
+            self.search_tools.pack_forget()
+            self.empty_table.place(relx=.5, rely=.5, anchor="center")
+            self.table_options.pack_forget()
+            for widget in self.result_details:
+                widget.pack_forget()
+        self.table.configure(displaycolumns=(["time"] if self.show_times.get() else []) + (["speaker"] if diar and self.show_speakers.get() else []) + ["text"] + (["review"] if self.only_review.get() else []))
+        for widget, visible in ((self.profile_check, self.split.get()), (self.review_btn, row and diar and self.only_review.get()), (self.rename_btn, row and diar)):
+            if visible and not widget.winfo_manager():
+                widget.pack(side="left", padx=6)
+            elif not visible:
+                widget.pack_forget()
+        if not self.models.master.winfo_manager():
+            self.models.master.pack(fill="x", before=self.results_frame, pady=(0, 9))
         if not self.busy:
             self.draw_models()
 
@@ -403,6 +661,8 @@ class Studio(QueueActions, EditorActions):
         self.remaining.set("100% · готово" if complete else f"{int(percent)}% аудио")
 
     def split_changed(self):
+        self.preferences["separate"] = self.split.get()
+        (self.data / "preferences.json").write_text(json.dumps(self.preferences), encoding="utf-8")
         self.model_stage = None
         self.progress.configure(value=0)
         self.remaining.set("")
@@ -410,7 +670,7 @@ class Studio(QueueActions, EditorActions):
 
     def error(self, exc):
         self.status.set("Операция не завершилась")
-        messagebox.showerror("Расшифровка записей", str(exc), parent=self.window)
+        messagebox.showerror("Транскрибатор", str(exc), parent=self.window)
 
     def background(self, kind, fn, status):
         self.busy = True
@@ -435,11 +695,22 @@ class Studio(QueueActions, EditorActions):
         self.refresh_controls()
 
     def poll(self):
+        try:
+            self.process_events()
+        finally:
+            self.window.after(50, self.poll)
+
+    def process_events(self):
         while not self.events.empty():
             kind, value = self.events.get_nowait()
             if kind in ("stage", "progress") and self.cancel_path and self.cancel_path.exists():
                 continue
-            if kind == "stage":
+            if kind == "hardware":
+                self.hardware_changed(value)
+            elif kind == "actual-device":
+                label = self.gpu_name if value == "cuda" else self.cpu_name
+                self.hardware_status.set("Обработка · " + (label or "NVIDIA CUDA"))
+            elif kind == "stage":
                 self.status.set(STAGES[value])
                 self.model_stage = value
                 self.progress.stop()
@@ -507,19 +778,30 @@ class Studio(QueueActions, EditorActions):
         if self.model_stage not in (None, "done") and self.busy:
             self.animation += 1
             self.draw_models()
-        self.window.after(50, self.poll)
 
     def choose_media(self):
-        name = filedialog.askopenfilename(parent=self.window, filetypes=MEDIA)
-        if name:
-            self.set_input(Path(name))
+        names = filedialog.askopenfilenames(parent=self.window, filetypes=MEDIA)
+        if names:
+            self.set_input(Path(names[0]))
+            self.pending_files = list(names)
+            self.filename.set(Path(names[0]).name if len(names) == 1 else f"Выбрано записей · {len(names)}")
+            self.run_btn.configure(text=f"Расшифровать все ({len(names)})" if len(names) > 1 else "Расшифровать")
+            self.show_queue()
+            self.refresh_controls()
+            self.queue_detail.set("Выбрано файлов · " + str(len(names)))
+            self.queue_table.delete(*self.queue_table.get_children())
+            self.refresh_queue()
+            for i, name in enumerate(names):
+                self.queue_table.insert("", "end", iid=f"pending-{i}", values=(Path(name).name, "Выбран", "—"))
 
     def set_input(self, media):
+        self.pending_files = None
         self.input = Path(media)
         self.model_stage = None
         self.progress.configure(value=0)
         self.remaining.set("")
         self.filename.set(f"Для распознавания · {self.input.name}")
+        self.run_btn.configure(text="Расшифровать")
         self.refresh_controls()
 
     def continue_with(self, action):
@@ -539,11 +821,17 @@ class Studio(QueueActions, EditorActions):
 
     def run_transcription(self):
         try:
-            added = self.add_jobs([self.input], self.job_options())
+            added = self.add_jobs(getattr(self, "pending_files", None) or [self.input], self.job_options())
         except OSError as exc:
             self.error(exc)
             return
         if added:
+            self.pending_files = None
+            self.run_btn.configure(text="Расшифровать")
+            if self.queue_window and self.queue_window.winfo_exists():
+                for item in self.queue_table.get_children():
+                    if item.startswith("pending-"):
+                        self.queue_table.delete(item)
             self.auto_open_id = added[0]["id"]
             self.begin_queued_job(added[0])
 
@@ -644,9 +932,12 @@ class Studio(QueueActions, EditorActions):
 
     def transcribe(self, media, separate, familiar, device, checkpoint, stop, limit=None):
         started = time.perf_counter()
-        selected_assets = self.assets if device != "cpu" else ROOT
+        addon = device != "cpu" and (self.assets / "ready.json").is_file()
+        selected_assets = self.assets if device != "cpu" and not addon else ROOT
         external = selected_assets != ROOT
         python = selected_assets / "venv/Scripts/python.exe" if external else python_executable(RUNTIME)
+        if addon:
+            python = self.assets / "venv/Scripts/python.exe"
         args = [str(media),
                 "--device", device, "--project-only", "--checkpoint", str(checkpoint), "--cancel-file", str(stop)]
         if limit:
@@ -654,6 +945,8 @@ class Studio(QueueActions, EditorActions):
         if not separate:
             args.append("--no-diarization")
         env = dict(os.environ, TRANSCRIPTION_ASSETS=str(selected_assets), HF_HOME=str(self.data / "cache"))
+        if addon:
+            env["TRANSCRIPTION_NEMO_PATH"] = str(self.assets / "NeMoSpeech/bin/nemo-speech.exe")
         key = (python, device)
         if limit or not self.worker or self.worker_key != key or self.worker.poll() is not None:
             self.close_worker()
@@ -676,6 +969,8 @@ class Studio(QueueActions, EditorActions):
                 if initial == "WORKER_STATUS:":
                     code = int(line.split()[1])
                     break
+                elif initial == "DEVICE:":
+                    self.events.put(("actual-device", line.split(":",1)[1].strip()))
                 elif initial in STAGES:
                     self.events.put(("stage", initial))
                 elif initial == "ASR:":
@@ -706,6 +1001,8 @@ class Studio(QueueActions, EditorActions):
                         continue
                     if candidate:
                         found[speaker] = candidate
+        project["processing_device"] = report["device"]
+        project["processing_device_name"] = self.gpu_name if report["device"] == "cuda" else self.cpu_name
         project["processing_seconds"] = round(time.perf_counter() - started, 1)
         return project, media, report["device"], found
 
@@ -713,6 +1010,8 @@ class Studio(QueueActions, EditorActions):
         self.stop_play()
         self.project, self.media, self.project_path = project, media, path
         self.embedded, self.dirty = embedded, dirty
+        if project.get("processing_device_name"):
+            self.hardware_status.set("Обработано · " + project["processing_device_name"])
         elapsed = project.get("processing_seconds")
         if elapsed is None:
             self.processing_time.set("")
@@ -755,6 +1054,7 @@ class Studio(QueueActions, EditorActions):
             self.table.delete(*items)
         rows = self.current_rows()
         self.play_starts = [turn["start"] for turn in rows]
+        self.play_ends = list(accumulate((turn["end"] for turn in rows), max))
         for i, turn in enumerate(rows):
             name, text = speaker_name(self.project, turn.get("speaker")), self.row_text(i)
             reason = self.review_reason(i, turn, reviewed)
@@ -779,6 +1079,7 @@ class Studio(QueueActions, EditorActions):
             self.text.configure(state="normal")
             self.text.delete("1.0", "end")
         self.select_turn()
+        self.highlight_position(self.player_position.get())
 
     def version_changed(self, _event):
         self.selected = None
@@ -834,17 +1135,23 @@ class Studio(QueueActions, EditorActions):
             self.dirty = True
             self.refresh_table(index)
 
+    def clicked_column(self, event):
+        column = self.table.identify_column(event.x)
+        columns = self.table.cget("displaycolumns")
+        index = int(column[1:]) - 1 if column else -1
+        return columns[index] if 0 <= index < len(columns) else None
+
     def timestamp_click(self, event):
         row = self.table.identify_row(event.y)
-        if row and self.table.identify_column(event.x) == "#1":
+        if row and self.clicked_column(event) == "time":
             self.play_from(self.current_rows()[int(row)]["start"])
 
     def table_double_click(self, event):
         if self.table.identify_row(event.y):
             self.select_turn()
-            if self.table.identify_column(event.x) == "#2":
+            if self.clicked_column(event) == "speaker":
                 self.rename_selected_speaker()
-            elif self.table.identify_column(event.x) != "#1":
+            elif self.clicked_column(event) != "time":
                 self.play_turn()
 
     def rename_selected_speaker(self):
@@ -856,7 +1163,7 @@ class Studio(QueueActions, EditorActions):
         turn = self.project["turns"][index]
         speaker = turn.get("speaker")
         previous = self.project["names"].get(str(speaker), "")
-        name = simpledialog.askstring("Подписать спикера",
+        name = simpledialog.askstring("Подписать говорящего",
             "Как подписать этого говорящего? Имя появится у всех его реплик." if speaker is not None
             else "Как подписать говорящего в этой реплике?",
             initialvalue=previous, parent=self.window)
@@ -927,6 +1234,54 @@ class Studio(QueueActions, EditorActions):
             save_project(path, project, media, embed)
             return path, embed, proceed
         self.background("saved", write, "Сохраняю проект")
+
+    def close_export_panel(self):
+        panel = getattr(self, "export_panel", None)
+        if panel is not None and panel.winfo_exists():
+            panel.destroy()
+        self.export_panel = None
+
+    def export_dialog(self):
+        if not self.project or self.busy:
+            return
+        panel = getattr(self, "export_panel", None)
+        if panel is not None and panel.winfo_exists():
+            self.close_export_panel()
+            return
+        panel = self.export_panel = ttk.Frame(self.window, padding=16, relief="solid", borderwidth=1)
+        ttk.Label(panel, text="Сохранить расшифровку", font=("Segoe UI", 11, "bold")).pack(anchor="w", pady=(0, 12))
+        ttk.Label(panel, text="Формат файла").pack(anchor="w")
+        self.export_format = tk.StringVar(value=self.formats.get())
+        choice = ttk.Combobox(panel, values=list(FORMATS), textvariable=self.export_format, state="readonly", width=27)
+        choice.pack(fill="x", pady=(5, 12))
+        times = ttk.Checkbutton(panel, text="Включить таймкоды", variable=self.export_timestamps)
+        times.pack(anchor="w")
+        hint = ttk.Label(panel, text="Для TXT, Word и PDF", style="Muted.TLabel")
+        hint.pack(anchor="w", pady=(4, 12))
+        def changed(_event=None):
+            self.formats.set(self.export_format.get())
+            supported = self.export_format.get() in ("TXT", "Word", "PDF")
+            times.configure(state="normal" if supported else "disabled")
+            hint.configure(text="Для TXT, Word и PDF" if supported else "Временная разметка задаётся форматом")
+        choice.bind("<<ComboboxSelected>>", changed)
+        changed()
+        actions = ttk.Frame(panel)
+        actions.pack(fill="x")
+        def save():
+            self.formats.set(self.export_format.get())
+            self.close_export_panel()
+            self.request_export()
+        self.export_save_button = self.button(actions, "Сохранить…", save, action=True)
+        self.button(actions, "Закрыть", self.close_export_panel)
+        panel.update_idletasks()
+        x = self.export_btn.winfo_rootx() - self.window.winfo_rootx()
+        y = self.export_btn.winfo_rooty() - self.window.winfo_rooty() + self.export_btn.winfo_height() + 4
+        if y + panel.winfo_reqheight() > self.window.winfo_height():
+            y = self.export_btn.winfo_rooty() - self.window.winfo_rooty() - panel.winfo_reqheight() - 4
+        panel.place(x=max(8, min(x, self.window.winfo_width()-panel.winfo_reqwidth()-8)), y=max(8,y))
+        panel.lift()
+        choice.focus_set()
+        panel.bind("<Escape>", lambda _: self.close_export_panel())
 
     def request_export(self):
         self.commit_edit()
@@ -1139,7 +1494,7 @@ class Studio(QueueActions, EditorActions):
 
     def suggest_names(self, candidates):
         for ident, name in candidates.items():
-            if messagebox.askyesno("Знакомый голос", f"Спикер {ident} похож на «{name}». Подписать этим именем?",
+            if messagebox.askyesno("Знакомый голос", f"Говорящий {ident} похож на «{name}». Подписать этим именем?",
                                    parent=self.window):
                 self.remember_edit()
                 self.project["names"][str(ident)] = name
@@ -1205,7 +1560,9 @@ class Studio(QueueActions, EditorActions):
         if not self.devices:
             return
         self.stop_play()
-        with tempfile.NamedTemporaryFile(dir=self.work, suffix=".wav", delete=False) as file:
+        recordings = self.data / "recordings"
+        recordings.mkdir(exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=recordings, prefix="Запись микрофона-", suffix=".wav", delete=False) as file:
             path = Path(file.name)
         self.record_clock.set("00:00")
         self.recorder = Recorder(path, self.devices[0][0], self.events)
@@ -1254,7 +1611,7 @@ class Studio(QueueActions, EditorActions):
             self.set_input(self.recording)
             if self.showing_recorder:
                 self.switch_recorder()
-            self.status.set("Запись выбрана. Нажмите «Расшифровать запись».")
+            self.status.set("Запись выбрана. Нажмите «Расшифровать» или «Расшифровать все».")
 
     def close(self):
         if self.busy or self.recorder:
@@ -1281,8 +1638,38 @@ class Studio(QueueActions, EditorActions):
 
 
 if __name__ == "__main__":
+    if sys.platform == "win32":
+        import ctypes
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)
+        except (AttributeError, OSError):
+            ctypes.windll.user32.SetProcessDPIAware()
     window = tk.Tk()
-    studio = Studio(window)
+    from studio_platform import lock_data_directory
+
+    try:
+        instance_lock = lock_data_directory(DATA)
+    except OSError as exc:
+        window.withdraw()
+        messagebox.showerror("Транскрибатор", str(exc), parent=window)
+        window.destroy()
+        sys.exit(1)
+    logger = logging.getLogger("transcriptor")
+    logger.setLevel(logging.ERROR)
+    logger.addHandler(RotatingFileHandler(DATA / "errors.log", maxBytes=1024**2, backupCount=2, encoding="utf-8"))
+
+    def report_error(kind, error, trace):
+        logger.error("Ошибка интерфейса", exc_info=(kind, error, trace))
+        messagebox.showerror("Транскрибатор", "Ошибка приложения. Подробности сохранены в errors.log.", parent=window)
+
+    window.report_callback_exception = report_error
+    try:
+        studio = Studio(window)
+    except Exception:
+        logger.exception("Ошибка запуска")
+        messagebox.showerror("Транскрибатор", "Ошибка запуска. Подробности сохранены в errors.log.", parent=window)
+        window.destroy()
+        sys.exit(1)
     if len(sys.argv) > 1:
         target = Path(sys.argv[1])
         if target.suffix.casefold() == PROJECT_EXT:

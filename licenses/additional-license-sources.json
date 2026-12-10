@@ -1,0 +1,32 @@
+[
+  {
+    "directory": "antlr4_python3_runtime-4.9.3.dist-info",
+    "url": "https://raw.githubusercontent.com/antlr/antlr4/4.9.3/LICENSE.txt",
+    "sha256": "b1b379fcaf3219593a4c433feb1b35c780bed23fafaae440b1ae2771a9521e3a",
+    "bytes": 2699
+  },
+  {
+    "directory": "sentencepiece-0.2.1.dist-info",
+    "url": "https://raw.githubusercontent.com/google/sentencepiece/v0.2.1/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "bytes": 11358
+  },
+  {
+    "directory": "sherpa_onnx_core-2.0.3.dist-info",
+    "url": "https://raw.githubusercontent.com/k2-fsa/sherpa-onnx/v2.0.3/LICENSE",
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "bytes": 11358
+  },
+  {
+    "directory": "tokenizers-0.22.2.dist-info",
+    "url": "https://raw.githubusercontent.com/huggingface/tokenizers/v0.22.2/LICENSE",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "bytes": 11357
+  },
+  {
+    "directory": "tqdm-4.70.1.dist-info",
+    "url": "https://raw.githubusercontent.com/tqdm/tqdm/v4.70.1/LICENCE",
+    "sha256": "fcff87c3a47ce8028a8512aa182d4fcf0ad1c90544ee75cf9b343684cac194de",
+    "bytes": 1985
+  }
+]

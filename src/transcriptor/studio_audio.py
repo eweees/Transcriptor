@@ -112,7 +112,10 @@ class Recorder:
                 raise RuntimeError("Микрофон не передал звук.")
             self.events.put(("record_done", (self.path, frames / rate, overflow_count)))
         except Exception as exc:
-            self.path.unlink(missing_ok=True)
+            if frames:
+                self.events.put(("record_done", (self.path, frames / rate, overflow_count)))
+            else:
+                self.path.unlink(missing_ok=True)
             self.events.put(("record_error", f"Не удалось записать звук. Проверьте микрофон и разрешение доступа в системных настройках.\n\n{exc}"))
 
 
