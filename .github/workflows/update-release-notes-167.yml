@@ -1,0 +1,21 @@
+name: Update approved release notes 1.6.7
+on:
+  push:
+    branches: ['release/notes-1.6.7']
+permissions:
+  contents: write
+jobs:
+  notes:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Update release description only
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $release = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/v1.6.7" | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ($release.draft) { throw 'Expected published 1.6.7 release' }
+          gh release edit v1.6.7 --repo $env:GITHUB_REPOSITORY --notes-file docs/release-notes.md
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
