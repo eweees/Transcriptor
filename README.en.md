@@ -1,12 +1,27 @@
-# Transcriptor
+<div align="center">
 
-Local Russian speech transcription from audio and video on Windows x64.
-GigaAM-v4 recognizes speech; NVIDIA Nemotron-3-Diarization separates speakers.
-An independent project, not an official NVIDIA or GigaAM product.
+<img src="docs/images/logo.png" width="72" height="72" alt="Transcriptor logo">
 
-[**Download the published version**](https://github.com/eweees/Transcriptor/releases/latest) · [Russian guide](docs/usage.md) · [Русский](README.md)
+<h1 align="center">Transcriptor</h1>
 
-![Editor with fictional demonstration content](docs/images/editor.png)
+<p><strong>Your recordings, turned into readable text.</strong><br>
+Local Russian speech transcription from audio and video.</p>
+
+<p>
+<a href="https://github.com/eweees/Transcriptor/releases/latest"><img src="docs/images/badge-release.svg" height="24" alt="Latest release"></a>
+<a href="docs/installation.md"><img src="docs/images/badge-windows.svg" height="24" alt="Windows 11 x64"></a>
+<a href="LICENSE"><img src="docs/images/badge-license.svg" height="24" alt="MIT application code"></a>
+</p>
+
+<p><a href="https://github.com/eweees/Transcriptor/releases/latest"><strong>Download for Windows</strong></a> &nbsp;·&nbsp; <a href="docs/usage.md">User guide</a> &nbsp;·&nbsp; <a href="README.md">Русский</a></p>
+
+</div>
+
+<p align="center">
+<img src="docs/images/workflow-en.png" width="1100" alt="Audio or microphone → FFmpeg preparation → optional Nemotron speaker separation → GigaAM recognition → editing and export">
+</p>
+
+<p align="center"><sub>GigaAM-v4 recognizes speech. Nemotron separates speakers when needed.<br>Name speakers yourself and hide timestamps if you prefer.</sub></p>
 
 ## Install
 
@@ -19,8 +34,7 @@ A full portable ZIP is also available: extract the entire archive and run `Trans
 The application has no publisher code signature. Keep Windows protection enabled; verify the source and SHA-256.
 
 **Version 1.6.7.** Full packages are available from Releases.
-The optional CUDA installer under View → Processing device belongs to the new version.
-It requires internet; the full CUDA Toolkit is unnecessary. See the [release checklist](docs/release-checklist.md) for GPU distribution validation.
+Optional NVIDIA acceleration can be installed from View → Processing device. Installation requires internet; the full CUDA Toolkit is unnecessary. [When acceleration helps](https://github.com/eweees/Transcriptor/releases/tag/v1.6.7).
 
 ## Features
 
@@ -34,6 +48,12 @@ It requires internet; the full CUDA Toolkit is unnecessary. See the [release che
 
 People are not identified by name automatically. Recognition and diarization may be wrong, especially with overlapping speech.
 
+## Interface
+
+<p align="center"><img src="docs/images/editor.png" width="1040" alt="Transcript editor with speakers, playback, text editing and export"></p>
+
+The screenshot uses demonstration lines and fictional names.
+
 ## Requirements
 
 | Item | Status |
@@ -42,7 +62,7 @@ People are not identified by name automatically. Recognition and diarization may
 | Python | Bundled |
 | CPU | x64; Intel Core i5-12600K tested locally |
 | RAM | Test PC: 32 GB. Minimum on a separate machine is unverified |
-| Storage | Previous unpacked bundle approximately 1.32 GB; new package measured separately |
+| Storage | Base bundle about 1.32 GB; optional NVIDIA acceleration adds about 5.3 GB |
 | GPU | Optional; RTX 5070 12 GB tested with PyTorch 2.9.1 CUDA 12.8 |
 | AMD / Intel GPU | No GPU acceleration; CPU processing |
 | macOS | Windows distribution only; macOS deferred |
@@ -64,3 +84,5 @@ Weights, runtimes, private recordings and audit outputs are excluded from Git.
 Application code: [MIT](LICENSE). Dependencies retain their own licenses: GigaAM-v4 MIT,
 Nemotron OpenMDW 1.1. See [third-party notices](THIRD_PARTY_NOTICES.md).
 The bundle uses LGPL FFmpeg; matching source and build flags are included.
+
+An independent project, not an official NVIDIA or GigaAM product.

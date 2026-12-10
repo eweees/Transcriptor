@@ -1,12 +1,27 @@
-# Транскрибатор
+<div align="center">
 
-Локальная расшифровка русской речи из аудио и видео для Windows x64.
-GigaAM-v4 распознаёт речь, NVIDIA Nemotron-3-Diarization разделяет говорящих.
-Это независимый проект, не официальный продукт NVIDIA или разработчиков GigaAM.
+<img src="docs/images/logo.png" width="72" height="72" alt="Логотип Транскрибатора">
 
-[**Скачать опубликованную версию**](https://github.com/eweees/Transcriptor/releases/latest) · [Инструкция](docs/usage.md) · [English](README.en.md)
+<h1 align="center">Транскрибатор</h1>
 
-![Редактор с демонстрационными репликами](docs/images/editor.png)
+<p><strong>Ваши записи — в понятный текст.</strong><br>
+Локальная расшифровка русской речи из аудио и видео.</p>
+
+<p>
+<a href="https://github.com/eweees/Transcriptor/releases/latest"><img src="docs/images/badge-release.svg" height="24" alt="Последний релиз"></a>
+<a href="docs/installation.md"><img src="docs/images/badge-windows.svg" height="24" alt="Windows 11 x64"></a>
+<a href="LICENSE"><img src="docs/images/badge-license.svg" height="24" alt="MIT для собственного кода"></a>
+</p>
+
+<p><a href="https://github.com/eweees/Transcriptor/releases/latest"><strong>Скачать для Windows</strong></a> &nbsp;·&nbsp; <a href="docs/usage.md">Как пользоваться</a> &nbsp;·&nbsp; <a href="README.en.md">English</a></p>
+
+</div>
+
+<p align="center">
+<img src="docs/images/workflow-ru.png" width="1100" alt="Аудио или диктофон → подготовка FFmpeg → необязательное разделение говорящих Nemotron → распознавание GigaAM → редактор и экспорт">
+</p>
+
+<p align="center"><sub>GigaAM-v4 распознаёт речь. Nemotron разделяет говорящих, когда это нужно.<br>Имена назначаете вы; таймкоды можно скрыть.</sub></p>
 
 ## Установка
 
@@ -19,8 +34,7 @@ Python, модели и FFmpeg входят в комплект. Обработ�
 Приложение не подписано цифровой подписью издателя. Не отключайте защиту Windows; проверяйте источник и SHA-256 файла.
 
 **Версия 1.6.7.** Полные файлы доступны в Releases.
-Установка дополнительного CUDA-комплекта из меню «Вид → Устройство обработки» относится к новой версии.
-Для неё нужен интернет; полный CUDA Toolkit не требуется. Готовность GPU-поставки отмечается в [контрольном списке](docs/release-checklist.md).
+Ускорение NVIDIA можно установить через «Вид → Устройство обработки». Для установки нужен интернет; полный CUDA Toolkit не требуется. [Когда ускорение полезно](https://github.com/eweees/Transcriptor/releases/tag/v1.6.7).
 
 ## Возможности
 
@@ -34,6 +48,12 @@ Python, модели и FFmpeg входят в комплект. Обработ�
 
 Имена людей не определяются автоматически из записи. Разделение голосов и распознавание могут ошибаться, особенно при наложении речи.
 
+## Интерфейс
+
+<p align="center"><img src="docs/images/editor.png" width="1040" alt="Редактор расшифровки: говорящие, плеер, правки и сохранение файла"></p>
+
+На скриншоте — демонстрационные реплики и вымышленные имена.
+
 ## Требования
 
 | Параметр | Сведения |
@@ -42,7 +62,7 @@ Python, модели и FFmpeg входят в комплект. Обработ�
 | Python | Уже в комплекте |
 | CPU | x64; локально проверен Intel Core i5-12600K |
 | RAM | Тестовый ПК: 32 ГБ. Минимальный объём на отдельном ПК ещё не подтверждён |
-| Место | Старый комплект около 1,32 ГБ распакованным; новая поставка измеряется отдельно |
+| Место | Около 1,32 ГБ для основного комплекта; ускорение NVIDIA — дополнительно около 5,3 ГБ |
 | GPU | Необязательна. Проверена RTX 5070 12 ГБ с PyTorch 2.9.1 CUDA 12.8 |
 | AMD / Intel GPU | Ускорение не реализовано, используется CPU |
 | macOS | Текущая поставка Windows; macOS отложена |
@@ -68,3 +88,5 @@ Python, модели и FFmpeg входят в комплект. Обработ�
 GigaAM-v4 — MIT, Nemotron — OpenMDW 1.1. Подробности и происхождение компонентов:
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 Комплект использует FFmpeg под LGPL; соответствующие исходники и параметры сборки включены в поставку.
+
+Это независимый проект, не официальный продукт NVIDIA или разработчиков GigaAM.
