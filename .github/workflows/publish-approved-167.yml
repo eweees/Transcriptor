@@ -32,11 +32,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $repo = $env:GITHUB_REPOSITORY
-          $release = gh api "repos/$repo/releases/tags/v1.6.7" | ConvertFrom-Json
+          $all = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          if (-not $release.draft) { throw 'Release is already public; refusing replacement' }
-          if ($release.target_commitish -ne $env:GITHUB_SHA) { throw 'Release commit mismatch' }
-          gh release download v1.6.7 --repo $repo --pattern SHA256SUMS.txt --dir verification
+          $candidateReleases = @($all | Where-Object tag_name -eq 'v1.6.7')
+          if ($candidateReleases.Count -ne 1 -or -not $candidateReleases[0].draft) { throw 'Expected one existing draft for v1.6.7' }
+          $release = $candidateReleases[0]
+          if ($release.target_commitish -ne 'f29b98ea7e5a1c1482800d679c99398261eb45d5') { throw 'Release commit mismatch' }
+          $releaseId = $release.id
+          $checksum = @($release.assets | Where-Object name -eq 'SHA256SUMS.txt')
+          if ($checksum.Count -ne 1) { throw 'Missing checksums' }
+          New-Item -ItemType Directory -Path verification -Force | Out-Null
+          gh api "repos/$repo/releases/assets/$($checksum[0].id)" -H 'Accept: application/octet-stream' > verification/SHA256SUMS.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $expected = @{}
           foreach ($line in Get-Content verification/SHA256SUMS.txt) {
@@ -44,19 +50,10 @@ jobs:
             $expected[$Matches[2]] = 'sha256:' + $Matches[1]
           }
           if ($expected.Count -ne 2) { throw 'Expected installer and ZIP checksums' }
-          for ($attempt=0; $attempt -lt 6; $attempt++) {
-            $release = gh api "repos/$repo/releases/tags/v1.6.7" | ConvertFrom-Json
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-            $complete = $true
-            foreach ($name in $expected.Keys) {
-              $asset = @($release.assets | Where-Object name -eq $name)
-              if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded' -or $asset[0].size -le 0) { throw "Missing release asset: $name" }
-              if (-not $asset[0].digest) { $complete = $false; continue }
-              if ($asset[0].digest -ne $expected[$name]) { throw "Uploaded checksum mismatch: $name" }
-            }
-            if ($complete) { break }
-            Start-Sleep -Seconds 5
+          foreach ($name in $expected.Keys) {
+            $asset = @($release.assets | Where-Object name -eq $name)
+            if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded' -or $asset[0].size -le 0) { throw "Missing release asset: $name" }
+            if ($asset[0].digest -ne $expected[$name]) { throw "Uploaded checksum mismatch: $name" }
           }
-          if (-not $complete) { throw 'GitHub asset digests are not available' }
-          gh release edit v1.6.7 --repo $repo --draft=false --latest
+          gh api "repos/$repo/releases/$releaseId" --method PATCH -F draft=false -f make_latest=true --silent
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

@@ -1,0 +1,41 @@
+name: Finalize approved 1.6.7
+on:
+  push:
+    branches: ['release/finalize-1.6.7']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-2022
+    steps:
+      - name: Verify and publish existing approved draft
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $repo = $env:GITHUB_REPOSITORY
+          $all = gh api "repos/$repo/releases?per_page=100" | ConvertFrom-Json
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $candidateReleases = @($all | Where-Object tag_name -eq 'v1.6.7')
+          if ($candidateReleases.Count -ne 1 -or -not $candidateReleases[0].draft) { throw 'Expected one existing draft for v1.6.7' }
+          $release = $candidateReleases[0]
+          if ($release.target_commitish -ne 'f29b98ea7e5a1c1482800d679c99398261eb45d5') { throw 'Release commit mismatch' }
+          $releaseId = $release.id
+          $checksum = @($release.assets | Where-Object name -eq 'SHA256SUMS.txt')
+          if ($checksum.Count -ne 1) { throw 'Missing checksums' }
+          New-Item -ItemType Directory -Path verification -Force | Out-Null
+          gh api "repos/$repo/releases/assets/$($checksum[0].id)" -H 'Accept: application/octet-stream' > verification/SHA256SUMS.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $expected = @{}
+          foreach ($line in Get-Content verification/SHA256SUMS.txt) {
+            if ($line -notmatch '^([0-9a-f]{64})  (Transcriptor-Windows-x64-1\.6\.7(?:-Setup\.exe|\.zip))$') { throw 'Invalid checksum entry' }
+            $expected[$Matches[2]] = 'sha256:' + $Matches[1]
+          }
+          if ($expected.Count -ne 2) { throw 'Expected installer and ZIP checksums' }
+          foreach ($name in $expected.Keys) {
+            $asset = @($release.assets | Where-Object name -eq $name)
+            if ($asset.Count -ne 1 -or $asset[0].state -ne 'uploaded' -or $asset[0].size -le 0) { throw "Missing release asset: $name" }
+            if ($asset[0].digest -ne $expected[$name]) { throw "Uploaded checksum mismatch: $name" }
+          }
+          gh api "repos/$repo/releases/$releaseId" --method PATCH -F draft=false -f make_latest=true --silent
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
